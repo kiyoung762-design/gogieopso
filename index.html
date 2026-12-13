@@ -237,12 +237,13 @@
   /* PC */
   @media (min-width:1024px){
     .hd{padding:12px 22px}
-    #view-map{display:grid;grid-template-columns:1fr 460px;grid-template-rows:auto 1fr;height:calc(100vh - 118px);gap:0 14px;padding:0 18px 14px}
-    .searchbar{grid-column:1;padding:12px 0 6px}
-    .chips{grid-column:1;padding:4px 0 8px}
-    .mapbox{grid-column:1;margin:0;min-height:0;border-radius:20px}
+    #view-map{display:grid;grid-template-columns:minmax(0,1fr) 430px;grid-template-rows:auto auto minmax(0,1fr);
+      gap:0 16px;height:calc(100vh - 118px);padding:0 18px 14px}
+    .searchbar{grid-column:1;grid-row:1;padding:12px 0 6px}
+    .chips{grid-column:1;grid-row:2;align-self:start;padding:4px 0 8px}
+    .mapbox{grid-column:1;grid-row:3;margin:0;min-height:0;border-radius:20px}
     .sheet{grid-column:2;grid-row:1 / span 3;max-height:none;border:1.5px solid var(--line);border-radius:20px;
-      margin:12px 0 0;background:#fffdf9;overflow:hidden}
+      margin:12px 0 0;background:#fffdf9;overflow:hidden;min-height:0}
     .sheet-head{padding:14px 16px 8px}
     .list{padding:4px 14px 18px}
     .modal .panel{left:50%;transform:translateX(-50%);width:520px;bottom:24px;border-radius:22px;max-height:86vh}
