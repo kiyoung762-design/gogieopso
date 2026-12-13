@@ -2,7 +2,7 @@
 const SHELL = 'gogieopso-shell-v1';
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
-  './', './index.html', './cuts.js', './manifest.json',
+  './', './index.html', './manifest.json',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'
 ];
 

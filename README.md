@@ -31,8 +31,7 @@
 ## 구성
 
 ```
-index.html        앱 본체(스타일·로직 포함)
-cuts.js           부위 도감 데이터(직접 작성)
+index.html        앱 본체(스타일·로직·부위 도감 데이터 포함)
 data/t/*.json     가게 타일, data/tiles.json 타일 목록
 manifest.json sw.js privacy.html
 tools/            수집·빌드 스크립트
