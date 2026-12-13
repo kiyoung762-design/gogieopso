@@ -127,6 +127,7 @@
 
   /* ── 상세 시트 ── */
   .modal{position:fixed;inset:0;z-index:100;display:none}
+  .modal .panel{z-index:101}
   .modal.show{display:block}
   .modal .bd{position:absolute;inset:0;background:rgba(20,14,10,.45);backdrop-filter:blur(2px)}
   .modal .panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;
@@ -246,7 +247,7 @@
       margin:12px 0 0;background:#fffdf9;overflow:hidden;min-height:0}
     .sheet-head{padding:14px 16px 8px}
     .list{padding:4px 14px 18px}
-    .modal .panel{left:50%;transform:translateX(-50%);width:520px;bottom:24px;border-radius:22px;max-height:86vh}
+    .modal .panel{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:520px;border-radius:22px;max-height:86vh}
     .cutgrid{grid-template-columns:1fr 1fr}
     #view-cuts{height:calc(100vh - 118px)}
     .cuts-hero,.cutsec,.info,footer{max-width:1180px;margin:0 auto}
