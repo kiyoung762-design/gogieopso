@@ -76,7 +76,7 @@
   .chip{white-space:nowrap;padding:7px 12px;border-radius:999px;background:#fff;border:1.5px solid var(--line);
     font-size:12.5px;font-weight:800;color:var(--ink2)}
   .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .mapbox{position:relative;z-index:1;flex:1;min-height:180px;margin:0 12px;border-radius:18px;overflow:hidden;
+  .mapbox{position:relative;z-index:0;isolation:isolate;flex:1;min-height:180px;margin:0 12px;border-radius:18px;overflow:hidden;
     border:1.5px solid var(--line);background:#e8e2d8}
   #map,#leafletMap{position:absolute;inset:0;width:100%;height:100%}
   .mapbox .mapnote{position:absolute;left:8px;bottom:8px;z-index:8;background:rgba(26,21,18,.72);color:#ffe6d2;
@@ -126,13 +126,13 @@
   .honor{font-size:11px;font-weight:900;color:#8a5a00;background:linear-gradient(180deg,#fff3c9,#ffe7a1);padding:4px 8px;border-radius:8px}
 
   /* ── 상세 시트 ── */
-  .modal{position:fixed;inset:0;z-index:300;display:none}
+  .modal{position:fixed;inset:0;z-index:9999;display:none}
   .modal .panel{z-index:101}
   .modal.show{display:block}
   .modal .bd{position:absolute;inset:0;background:rgba(20,14,10,.5)}
   .modal .panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;
     background:var(--cream);border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);
-    padding:0 0 max(18px,env(safe-area-inset-bottom));animation:up .22s ease}
+    padding:0 0 max(18px,env(safe-area-inset-bottom))}
   @keyframes up{from{transform:translateY(18px);opacity:.7}to{transform:none;opacity:1}}
   .modal .grab{width:42px;height:4px;border-radius:99px;background:#d9cec2;margin:9px auto 0}
   .dt-h{padding:12px 18px 0;display:flex;align-items:flex-start;gap:10px}
