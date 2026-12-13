@@ -1,0 +1,58 @@
+/* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
+const SHELL = 'gogieopso-shell-v1';
+const DATA = 'gogieopso-data-v1';
+const SHELL_FILES = [
+  './', './index.html', './cuts.js', './manifest.json',
+  './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== SHELL && k !== DATA).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // 가게 타일: 네트워크 우선(새로 구운 데이터가 바로 보이게), 실패하면 캐시
+  if (url.pathname.includes('/data/')) {
+    e.respondWith((async () => {
+      try {
+        const fresh = await fetch(req);
+        const cache = await caches.open(DATA);
+        cache.put(req, fresh.clone());
+        return fresh;
+      } catch (err) {
+        const hit = await caches.match(req);
+        return hit || new Response('[]', { headers: { 'Content-Type': 'application/json' } });
+      }
+    })());
+    return;
+  }
+
+  if (url.origin !== location.origin) return;   // 카카오/네이버/OSM 등은 그대로
+
+  e.respondWith((async () => {
+    const hit = await caches.match(req);
+    if (hit) {
+      fetch(req).then(r => { if (r && r.ok) caches.open(SHELL).then(c => c.put(req, r)); }).catch(() => { });
+      return hit;
+    }
+    try {
+      const fresh = await fetch(req);
+      if (fresh && fresh.ok) (await caches.open(SHELL)).put(req, fresh.clone());
+      return fresh;
+    } catch (err) {
+      return (await caches.match('./index.html')) || Response.error();
+    }
+  })());
+});

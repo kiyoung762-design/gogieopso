@@ -1,0 +1,23 @@
+{
+  "name": "고기없소 — 내 주변 고깃집",
+  "short_name": "고기없소",
+  "description": "내 주변 고깃집을 지도에서 찾고, 네이버 평점과 소주·맥주 가격, 지금 영업 중인지까지 한눈에 보여 줍니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14100d",
+  "theme_color": "#1a1512",
+  "categories": ["food", "travel", "lifestyle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "부위 도감", "short_name": "부위 도감", "url": "./#cuts" },
+    { "name": "내 주변 고깃집", "short_name": "내 주변", "url": "./?near=1" }
+  ]
+}

@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""수집한 조각들을 모아 앱이 쓰는 JSON 타일을 굽는다.
+
+입력: tmp/places_list.jsonl (네이버 플레이스 목록)
+      tmp/enrich_kakao.jsonl (카카오 전화번호·장소URL)
+      tmp/enrich_naver.jsonl (별점·리뷰수·메뉴 가격·예약 링크)
+      tmp/enrich_hours.jsonl (요일별 영업시간)
+      ../../downloads/소상공인시장진흥공단_전국 백년가게 ... csv (백년가게)
+출력: data/t/*.json (0.05도 격자 타일), data/tiles.json, data/summary.json
+"""
+import csv, io, json, math, os, re, sys
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(BASE)
+TMP = os.path.join(BASE, 'tmp')
+DATA = os.path.join(ROOT, 'data')
+GRID = 0.05
+DOWNLOADS = os.path.abspath(os.path.join(ROOT, '..', '..', 'downloads'))
+
+
+def norm(s):
+    s = re.sub(r'\(.*?\)', '', s or '')
+    s = re.sub(r'[\s\-_.·,㈜()]+', '', s)
+    return s
+
+
+def load_jsonl(path, key='id'):
+    out = {}
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                r = json.loads(line)
+            except Exception:
+                continue
+            if key in r:
+                out[r[key]] = r
+    return out
+
+
+def badge(cat, name):
+    s = (cat or '') + ' ' + (name or '')
+    if re.search(r'곱창|막창|대창|양고기|양갈비', s):
+        return '곱창'
+    if re.search(r'오리', s):
+        return '오리'
+    if re.search(r'갈비', s):
+        return '갈비'
+    if re.search(r'소고기|한우|등심|안심|채끝|차돌|투뿔|와규|스테이크', s):
+        return '소고기'
+    if re.search(r'삼겹|목살|항정|오겹|대패|돼지|정육', s):
+        return '삼겹살'
+    if re.search(r'갈비', s):
+        return '갈비'
+    return '고기'
+
+
+def load_baeknyeon():
+    cands = [p for p in os.listdir(DOWNLOADS) if p.endswith('.csv') and '백년가게' in p]
+    if not cands:
+        print('!! 백년가게 CSV 없음')
+        return []
+    path = os.path.join(DOWNLOADS, sorted(cands)[-1])
+    raw = open(path, 'rb').read()
+    for enc in ('utf-8-sig', 'cp949'):
+        try:
+            text = raw.decode(enc)
+            break
+        except Exception:
+            continue
+    rows = list(csv.DictReader(io.StringIO(text)))
+    out = []
+    for r in rows:
+        name = (r.get('업체명') or '').strip()
+        addr = (r.get('업체주소') or '').strip()
+        if name and addr:
+            out.append({'name': name, 'addr': addr, 'norm': norm(name)})
+    print('백년가게 %d곳 로드 (%s)' % (len(out), os.path.basename(path)))
+    return out
+
+
+ADDR_NOISE = re.compile(r'(특별시|광역시|특별자치시|특별자치도|도|시|군|구)')
+
+
+def addr_tokens(addr):
+    """주소에서 (구/시 단위, 도로명, 건물번호)를 뽑는다."""
+    a = re.sub(r'\(.*?\)', ' ', addr or '')
+    toks = a.split()
+    gu = ''
+    for t in toks:
+        if re.fullmatch(r'[\w가-힣]+(구|군)', t):
+            gu = t
+            break
+    road = ''
+    num = ''
+    m = re.search(r'([가-힣A-Za-z0-9]+(?:대로|로|길))', a)
+    if m:
+        road = m.group(1)
+    m2 = re.search(r'(?:대로|로|길)\s*(\d+(?:-\d+)?)', a)
+    if m2:
+        num = m2.group(1)
+    return gu, road, num
+
+
+def match_baeknyeon(places, baek):
+    byname = {}
+    for b in baek:
+        byname.setdefault(b['norm'], []).append(b)
+    hits = {}
+    for pid, p in places.items():
+        key = norm(p['name'])
+        cands = byname.get(key)
+        if not cands:
+            continue
+        gu, road, num = addr_tokens(p.get('road') or p.get('full') or '')
+        if not road:
+            continue
+        for b in cands:
+            bgu, broad, bnum = addr_tokens(b['addr'])
+            if gu and bgu and gu != bgu:
+                continue
+            if broad != road:
+                continue
+            # 도로명이 같고 번지까지 같거나, 번지가 비었을 때만 인정 (엄격)
+            if num and bnum and num != bnum:
+                continue
+            hits[pid] = b
+            break
+    return hits
+
+
+def main():
+    places = load_jsonl(os.path.join(TMP, 'places_list.jsonl'))
+    kk = load_jsonl(os.path.join(TMP, 'enrich_kakao.jsonl'))
+    nv = load_jsonl(os.path.join(TMP, 'enrich_naver.jsonl'))
+    hr = load_jsonl(os.path.join(TMP, 'enrich_hours.jsonl'))
+    baek = load_baeknyeon()
+    hits = match_baeknyeon(places, baek)
+    print('백년가게 매칭 %d곳' % len(hits))
+
+    tiles = {}
+    stats = {'total': 0, 'score': 0, 'soju': 0, 'beer': 0, 'hours': 0, 'phone': 0, 'booking': 0,
+             'baek': len(hits), 'cat': {}}
+    for pid, p in places.items():
+        n = nv.get(pid) or {}
+        k = kk.get(pid) or {}
+        h = hr.get(pid) or {}
+        score = n.get('score') if n.get('score') is not None else p.get('score')
+        try:
+            score = round(float(score), 2) if score is not None else None
+        except Exception:
+            score = None
+        rc = n.get('total') if n.get('total') is not None else p.get('rc')
+        try:
+            rc = int(str(rc).replace(',', '')) if rc not in (None, '') else 0
+        except Exception:
+            rc = 0
+        cat = badge(n.get('cat') or p.get('cat'), p['name'])
+        rec = [
+            p['name'],
+            round(p['lat'], 5),
+            round(p['lng'], 5),
+            cat,
+            score,
+            rc,
+            n.get('soju'),
+            n.get('beer'),
+            (n.get('roadAddr') or p.get('road') or p.get('full') or ''),
+            (p.get('phone') or k.get('phone') or n.get('phone') or ''),
+            pid,
+            n.get('bk') or '',
+            h.get('hr') if any(h.get('hr') or []) else None,
+            1 if pid in hits else 0,
+            n.get('sam'),
+        ]
+        i = int(math.floor(p['lat'] / GRID))
+        j = int(math.floor(p['lng'] / GRID))
+        tiles.setdefault('%d_%d' % (i, j), []).append(rec)
+        stats['total'] += 1
+        stats['score'] += 1 if score else 0
+        stats['soju'] += 1 if n.get('soju') else 0
+        stats['beer'] += 1 if n.get('beer') else 0
+        stats['hours'] += 1 if h.get('hr') and any(h['hr']) else 0
+        stats['phone'] += 1 if rec[9] else 0
+        stats['booking'] += 1 if rec[11] else 0
+        stats['cat'][cat] = stats['cat'].get(cat, 0) + 1
+
+    os.makedirs(os.path.join(DATA, 't'), exist_ok=True)
+    for old in os.listdir(os.path.join(DATA, 't')):
+        if old.endswith('.json'):
+            os.remove(os.path.join(DATA, 't', old))
+    for key, rows in tiles.items():
+        rows.sort(key=lambda r: (-(r[5] or 0)))
+        with open(os.path.join(DATA, 't', key + '.json'), 'w', encoding='utf-8') as f:
+            json.dump(rows, f, ensure_ascii=False, separators=(',', ':'))
+    with open(os.path.join(DATA, 'tiles.json'), 'w', encoding='utf-8') as f:
+        json.dump({'v': 1, 'grid': GRID, 'keys': sorted(tiles)}, f, separators=(',', ':'))
+    with open(os.path.join(DATA, 'summary.json'), 'w', encoding='utf-8') as f:
+        json.dump(stats, f, ensure_ascii=False, indent=1)
+    print('tiles %d, places %d' % (len(tiles), stats['total']))
+    print(json.dumps(stats, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()
