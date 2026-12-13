@@ -221,7 +221,7 @@ def main():
             rc,
             pr[0],
             pr[1],
-            (n.get('roadAddr') or p.get('road') or p.get('full') or ''),
+            (n.get('roadAddr') or p.get('full') or p.get('road') or ''),
             (p.get('phone') or k.get('phone') or n.get('phone') or ''),
             pid,
             n.get('bk') or '',
