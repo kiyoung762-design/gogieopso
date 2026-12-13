@@ -90,7 +90,7 @@
     background:rgba(255,252,247,.96);border:1.5px solid #e6d6c6;box-shadow:0 3px 10px rgba(60,35,15,.16);
     font-size:11px; font-weight:900;letter-spacing:-.35px;color:#2b221c;line-height:1.35;white-space:nowrap;
     backdrop-filter:blur(3px);transition:transform .12s ease,box-shadow .12s ease}
-  .gchip .nm{overflow:hidden;text-overflow:ellipsis;max-width:82px}
+  .gchip .nm{overflow:hidden;text-overflow:ellipsis;max-width:88px}
   .gchip .st{flex:0 0 auto;color:#f0600f;font-size:10px;font-weight:900;letter-spacing:-.2px}
   .gchip.sel{background:#241b16;border-color:#ff8b45;color:#fff7ef;box-shadow:0 8px 22px rgba(255,106,26,.42);transform:scale(1.06)}
   .gchip.sel .st{color:#ffb07a}
@@ -98,6 +98,12 @@
     background:rgba(36,27,22,.76);border:2px solid rgba(255,255,255,.92);color:#fff7ef;font-weight:900;letter-spacing:-.5px;
     box-shadow:0 4px 14px rgba(40,20,8,.32);backdrop-filter:blur(2px);cursor:pointer;transition:transform .12s ease}
   .gcluster:active{transform:scale(.94)}
+
+  @media (max-width:480px){
+    .gchip{font-size:10.5px;max-width:118px;padding:3px 7px 3px 8px}
+    .gchip .nm{max-width:74px}
+    .minicard .mc-nm{font-size:15px}
+  }
 
   /* 내 위치 점 (숨쉬는 링) */
   .me-wrap{pointer-events:none}
@@ -718,7 +724,7 @@ function initMap() {
     try {
       kakao.maps.load(() => {
         STATE.kmap = new kakao.maps.Map($('map'), {
-          center: new kakao.maps.LatLng(STATE.center.lat, STATE.center.lng), level: 5
+          center: new kakao.maps.LatLng(STATE.center.lat, STATE.center.lng), level: 4
         });
         STATE.mapReady = true;
         $('mapNote').textContent = '카카오맵 · 평점은 네이버 플레이스 기준';
@@ -940,7 +946,7 @@ function clusterHTML(n) {
 }
 
 /* 마커 하나를 지도에 얹는다 (카카오 CustomOverlay / Leaflet divIcon 공통) */
-function drawOverlay(html, lat, lng, isSel, onClick) {
+function drawOverlay(html, lat, lng, isSel, onClick, z) {
   if (STATE.engine === 'kakao' && STATE.kmap) {
     const el = document.createElement('div');
     el.className = 'gpin';
@@ -948,13 +954,13 @@ function drawOverlay(html, lat, lng, isSel, onClick) {
     if (onClick) el.onclick = ev => { if (ev) ev.stopPropagation(); lastChipClick = Date.now(); onClick(); };
     const ov = new kakao.maps.CustomOverlay({
       position: new kakao.maps.LatLng(lat, lng), content: el,
-      xAnchor: 0, yAnchor: 0, zIndex: isSel ? 30 : 10   // 가운데 정렬은 .gpin 의 transform 이 맡는다
+      xAnchor: 0, yAnchor: 0, zIndex: z || (isSel ? 30 : 10)   // 가운데 정렬은 .gpin 의 transform 이 맡는다
     });
     ov.setMap(STATE.kmap);
     STATE.markers.push(ov);
   } else if (STATE.lmap) {
     const icon = L.divIcon({ html: `<div class="gpin">${html}</div>`, className: '', iconSize: [0, 0], iconAnchor: [0, 0] });
-    const mk = L.marker([lat, lng], { icon, zIndexOffset: isSel ? 500 : 0 }).addTo(STATE.lmap);
+    const mk = L.marker([lat, lng], { icon, zIndexOffset: z || (isSel ? 500 : 0) }).addTo(STATE.lmap);
     if (onClick) mk.on('click', () => { lastChipClick = Date.now(); onClick(); });
     STATE.markers.push(mk);
   }
@@ -976,6 +982,21 @@ function scheduleMapRender(delay) {
   markerTimer = setTimeout(() => { markerTimer = null; renderMap(); }, delay || 120);
 }
 
+/* ── 마커 배치: 칩끼리 겹치지 않게 자리를 잡고, 자리가 없는 곳은 숫자로 묶는다 ── */
+function projectPx(vm, lat, lng) {
+  return {
+    x: ((lng - vm.minLng) / (vm.maxLng - vm.minLng)) * vm.pw,
+    y: ((vm.maxLat - lat) / (vm.maxLat - vm.minLat)) * vm.ph
+  };
+}
+
+function chipW(p) {
+  const fs = window.innerWidth < 480 ? 10.5 : 11;
+  const n = Math.min(Array.from(String(p[0])).length, window.innerWidth < 480 ? 7 : 8);
+  const star = p[4] ? 29 : 0;
+  return Math.min(window.innerWidth < 480 ? 118 : 134, 20 + n * fs + star);
+}
+
 function renderMap() {
   if (!STATE.mapReady) return;
   const all = filtered();
@@ -994,32 +1015,48 @@ function renderMap() {
   const vis = all.filter(p => p[1] >= vm.minLat - padLat && p[1] <= vm.maxLat + padLat
                            && p[2] >= vm.minLng - padLng && p[2] <= vm.maxLng + padLng);
 
-  // 화면 픽셀 격자로 묶는다 — 축소하면 칸이 넓어져 겹치는 칩이 숫자 하나가 된다
-  const cellLat = Math.max(1e-7, (CELL_H * vm.mppLat) / 111320);
-  const cellLng = Math.max(1e-7, (CELL_W * vm.mppLng) / (111320 * Math.max(0.2, Math.cos((vm.minLat * Math.PI) / 180))));
-  const buckets = new Map();
+  const CHIP_H = 26, PAD = 3, CLUSTER_D = 34, MAX_BOXES = 260;
+  const boxes = [], clusters = [], chips = [];
+  const hit = (x, y, w, h) => boxes.some(b => x < b.x + b.w && b.x < x + w && y < b.y + b.h && b.y < y + h);
   let selPlace = null;
+
   vis.forEach(p => {
     if (p[10] === selId) { selPlace = p; return; }   // 선택한 곳은 항상 따로
-    const k = Math.floor(p[1] / cellLat) + '_' + Math.floor(p[2] / cellLng);
-    let b = buckets.get(k);
-    if (!b) { b = []; buckets.set(k, b); }
-    b.push(p);
-  });
+    const pt = projectPx(vm, p[1], p[2]);
+    if (pt.x < -150 || pt.x > vm.pw + 150 || pt.y < -40 || pt.y > vm.ph + 40) return;
 
-  buckets.forEach(b => {
-    if (b.length === 1) {
-      const p = b[0];
-      drawOverlay(chipHTML(p, false), p[1], p[2], false, () => selectPlace(p[10]));
+    // 1) 칩이 들어갈 자리가 비어 있으면 그 자리에 이름 + ★별점 칩
+    const w = chipW(p);
+    const bx = pt.x - w / 2 - PAD, by = pt.y - CHIP_H / 2 - PAD, bw = w + PAD * 2, bh = CHIP_H + PAD * 2;
+    if (boxes.length < MAX_BOXES && !hit(bx, by, bw, bh)) {
+      boxes.push({ x: bx, y: by, w: bw, h: bh });
+      chips.push(p);
       return;
     }
-    let sLat = 0, sLng = 0;
-    b.forEach(p => { sLat += p[1]; sLng += p[2]; });
-    const cl = sLat / b.length, cg = sLng / b.length;
-    drawOverlay(clusterHTML(b.length), cl, cg, false, () => zoomIntoCluster(cl, cg));
+
+    // 2) 자리가 없으면 가까운 숫자 묶음에 합친다
+    let near = null, best = 1e9;
+    clusters.forEach(c => {
+      const d = Math.hypot(c.x - pt.x, c.y - pt.y);
+      if (d < best) { best = d; near = c; }
+    });
+    if (near && best < 110) { near.count++; return; }
+
+    // 3) 묶음도 새로 놓을 자리가 있으면 여기에 숫자 하나
+    const cx = pt.x - CLUSTER_D / 2 - PAD, cy = pt.y - CLUSTER_D / 2 - PAD;
+    if (boxes.length < MAX_BOXES + 60 && !hit(cx, cy, CLUSTER_D + PAD * 2, CLUSTER_D + PAD * 2)) {
+      const c = { x: pt.x, y: pt.y, lat: p[1], lng: p[2], count: 1 };
+      clusters.push(c);
+      boxes.push({ x: cx, y: cy, w: CLUSTER_D + PAD * 2, h: CLUSTER_D + PAD * 2 });
+      return;
+    }
+    // 4) 그것도 안 되면 이번 화면에서는 생략 — 확대하면 제 이름으로 보인다
+    if (near) near.count++;
   });
 
-  if (selPlace) drawOverlay(chipHTML(selPlace, true), selPlace[1], selPlace[2], true, () => selectPlace(selPlace[10]));
+  clusters.forEach(c => drawOverlay(clusterHTML(c.count), c.lat, c.lng, false, () => zoomIntoCluster(c.lat, c.lng), 5));
+  chips.forEach(p => drawOverlay(chipHTML(p, false), p[1], p[2], false, () => selectPlace(p[10])));
+  if (selPlace) drawOverlay(chipHTML(selPlace, true), selPlace[1], selPlace[2], true, () => selectPlace(selPlace[10]), 30);
 }
 
 /* ── 마커를 누르면 뜨는 하단 미니 카드 ── */
