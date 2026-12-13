@@ -71,6 +71,7 @@
   .search-wrap input:focus{border-color:var(--orange2);box-shadow:0 0 0 3px rgba(255,140,60,.12)}
   .search-wrap .si{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.5}
   .locbtn{width:44px;border-radius:13px;background:#fff;border:1.5px solid var(--line);font-size:16px;display:grid;place-items:center}
+  .locbtn.on{background:linear-gradient(180deg,#ff8534,#ff6a1a);border-color:#ff8b45;box-shadow:0 6px 16px rgba(255,106,26,.32)}
   .chips{display:flex;gap:6px;padding:4px 12px 8px;overflow-x:auto;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
   .chip{white-space:nowrap;padding:7px 12px;border-radius:999px;background:#fff;border:1.5px solid var(--line);
@@ -79,9 +80,49 @@
   .mapbox{position:relative;z-index:0;isolation:isolate;flex:1;min-height:180px;margin:0 12px;border-radius:18px;overflow:hidden;
     border:1.5px solid var(--line);background:#e8e2d8}
   #map,#leafletMap{position:absolute;inset:0;width:100%;height:100%}
-  .mapbox .mapnote{position:absolute;left:8px;bottom:8px;z-index:8;background:rgba(26,21,18,.72);color:#ffe6d2;
-    font-size:10px;font-weight:700;padding:4px 8px;border-radius:8px;backdrop-filter:blur(4px)}
+  .mapbox .mapnote{position:absolute;left:8px;top:8px;z-index:8;background:rgba(26,21,18,.62);color:#ffe6d2;
+    font-size:10px;font-weight:700;padding:4px 8px;border-radius:8px;backdrop-filter:blur(4px);pointer-events:none}
   .mapbox .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;z-index:5}
+
+  /* 지도 마커 칩 — 이름 + ★별점만 */
+  .gpin{transform:translate(-50%,-50%);line-height:0;cursor:pointer}
+  .gchip{display:inline-flex;align-items:center;gap:4px;max-width:126px;padding:3px 8px 3px 9px;border-radius:999px;
+    background:rgba(255,252,247,.96);border:1.5px solid #e6d6c6;box-shadow:0 3px 10px rgba(60,35,15,.16);
+    font-size:11px; font-weight:900;letter-spacing:-.35px;color:#2b221c;line-height:1.35;white-space:nowrap;
+    backdrop-filter:blur(3px);transition:transform .12s ease,box-shadow .12s ease}
+  .gchip .nm{overflow:hidden;text-overflow:ellipsis;max-width:82px}
+  .gchip .st{flex:0 0 auto;color:#f0600f;font-size:10px;font-weight:900;letter-spacing:-.2px}
+  .gchip.sel{background:#241b16;border-color:#ff8b45;color:#fff7ef;box-shadow:0 8px 22px rgba(255,106,26,.42);transform:scale(1.06)}
+  .gchip.sel .st{color:#ffb07a}
+  .gcluster{display:flex;align-items:center;justify-content:center;border-radius:999px;
+    background:rgba(36,27,22,.76);border:2px solid rgba(255,255,255,.92);color:#fff7ef;font-weight:900;letter-spacing:-.5px;
+    box-shadow:0 4px 14px rgba(40,20,8,.32);backdrop-filter:blur(2px);cursor:pointer;transition:transform .12s ease}
+  .gcluster:active{transform:scale(.94)}
+
+  /* 내 위치 점 (숨쉬는 링) */
+  .me-wrap{pointer-events:none}
+  .me{position:relative;width:16px;height:16px}
+  .me-dot{position:absolute;inset:0;border-radius:999px;background:#ff6a1a;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .me-pulse{position:absolute;inset:-8px;border-radius:999px;background:rgba(255,106,26,.20);animation:mepulse 2.4s ease-out infinite}
+  @keyframes mepulse{0%{transform:scale(.65);opacity:.9}70%{transform:scale(1.3);opacity:0}100%{opacity:0}}
+
+  /* 마커를 누르면 뜨는 미니 카드 */
+  .minicard{position:absolute;left:9px;right:9px;bottom:9px;z-index:12;display:none}
+  .minicard.show{display:block;animation:mcUp .18s ease}
+  @keyframes mcUp{from{transform:translateY(10px);opacity:.5}to{transform:none;opacity:1}}
+  .minicard .mc-main{display:block;width:100%;text-align:left;background:rgba(255,252,247,.98);border:1.5px solid #ecdfd2;
+    border-radius:16px;padding:10px 40px 10px 13px;box-shadow:0 10px 30px rgba(50,25,10,.24);backdrop-filter:blur(8px)}
+  .minicard .mc-main:active{transform:scale(.995)}
+  .minicard .mc-top{display:flex;align-items:center;gap:8px}
+  .minicard .mc-nm{flex:1;min-width:0;font-size:16px;font-weight:900;letter-spacing:-.4px;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .minicard .mc-sc{flex:0 0 auto;font-size:13.5px;font-weight:900;color:var(--orange);letter-spacing:-.3px}
+  .minicard .mc-sc.none{font-size:11px;color:var(--muted);font-weight:800}
+  .minicard .mc-sub{display:flex;align-items:center;gap:5px;margin-top:6px;flex-wrap:wrap}
+  .minicard .mc-sub .open,.minicard .mc-sub .price-chip{font-size:11px;padding:4px 8px}
+  .minicard .mc-sub .badge,.minicard .mc-sub .honor{font-size:10.5px;padding:3px 7px}
+  .minicard .mc-x{position:absolute;right:7px;top:7px;width:26px;height:26px;border-radius:50%;
+    background:#f0e6da;color:#7c6a5b;font-size:11px;display:grid;place-items:center}
 
   /* 목록 시트 */
   .sheet{flex:0 0 auto;max-height:46vh;display:flex;flex-direction:column;background:var(--cream);
@@ -295,7 +336,7 @@
         <span class="si">🔍</span>
         <input id="q" type="search" placeholder="가게 이름으로 찾기 (예: 곱창, 송정)" autocomplete="off" />
       </div>
-      <button class="locbtn" onclick="goMyLocation()" title="내 위치로">📍</button>
+      <button class="locbtn" id="locBtn" onclick="goMyLocation()" title="내 위치로 따라가기">📍</button>
     </div>
     <div class="chips" id="chips"></div>
     <div class="mapbox">
@@ -309,6 +350,7 @@
           <div style="font-size:12px;font-weight:700;color:#8b7d72;margin-top:4px">지도를 조금 옮겨 보시지요</div>
         </div>
       </div>
+      <div class="minicard" id="miniCard"></div>
     </div>
     <div class="sheet">
       <div class="sheet-head">
@@ -687,7 +729,11 @@ function initMap() {
   };
   s.onerror = fallbackLeaflet;
   document.head.appendChild(s);
-  setTimeout(() => { if (!STATE.mapReady) fallbackLeaflet(); }, 6000);
+  setTimeout(() => {
+    if (STATE.mapReady || STATE.lmap) return;
+    if (window.kakao && window.kakao.maps) return;   // SDK는 받았으면 카카오로 계속
+    fallbackLeaflet();
+  }, 12000);
 }
 function fallbackLeaflet() {
   if (STATE.mapReady || STATE.lmap) return;
@@ -713,6 +759,11 @@ function bindMapEvents() {
       ensureTilesAround(STATE.center.lat, STATE.center.lng);
       renderAll();
     });
+    // 손으로 지도를 움직이면 '내 위치 따라가기'는 잠시 쉰다 (버튼을 다시 누르면 재개)
+    kakao.maps.event.addListener(STATE.kmap, 'dragstart', () => setFollow(false));
+    kakao.maps.event.addListener(STATE.kmap, 'click', () => {
+      if (Date.now() - lastChipClick > 350) hideMiniCard(true);
+    });
   } else if (STATE.lmap) {
     STATE.lmap.on('moveend', () => {
       const c = STATE.lmap.getCenter();
@@ -720,6 +771,8 @@ function bindMapEvents() {
       ensureTilesAround(STATE.center.lat, STATE.center.lng);
       renderAll();
     });
+    STATE.lmap.on('dragstart', () => setFollow(false));
+    STATE.lmap.on('click', () => { if (Date.now() - lastChipClick > 350) hideMiniCard(true); });
   }
 }
 function setMapCenter(lat, lng, level) {
@@ -828,42 +881,268 @@ function renderList() {
   el.innerHTML = top.map(cardHTML).join('');
 }
 
+/* ── 지도 마커 — 이름 + ★별점 칩, 화면에서 겹치는 곳은 숫자로 묶는다 ── */
+const CELL_W = 118, CELL_H = 40, VIEW_PAD = 0.15;
+let markerTimer = null, lastChipClick = 0;
+
+/* 지금 화면의 위경도 범위와 픽셀당 거리(m) */
+function viewMetrics() {
+  const box = document.querySelector('.mapbox');
+  const pw = box ? box.clientWidth : 0, ph = box ? box.clientHeight : 0;
+  if (!pw || !ph) return null;
+  if (STATE.engine === 'kakao' && STATE.kmap) {
+    try {
+      const b = STATE.kmap.getBounds(), sw = b.getSouthWest(), ne = b.getNorthEast();
+      const lat1 = sw.getLat(), lng1 = sw.getLng(), lat2 = ne.getLat(), lng2 = ne.getLng();
+      const hM = distM(lat1, lng1, lat2, lng1), wM = distM(lat1, lng1, lat1, lng2);
+      if (!(hM > 0) || !(wM > 0)) return null;
+      return { minLat: Math.min(lat1, lat2), maxLat: Math.max(lat1, lat2),
+               minLng: Math.min(lng1, lng2), maxLng: Math.max(lng1, lng2),
+               pw, ph, mppLat: hM / ph, mppLng: wM / pw };
+    } catch (e) { return null; }
+  }
+  if (STATE.lmap) {
+    try {
+      const b = STATE.lmap.getBounds();
+      const hM = distM(b.getSouth(), b.getWest(), b.getNorth(), b.getWest());
+      const wM = distM(b.getSouth(), b.getWest(), b.getSouth(), b.getEast());
+      if (!(hM > 0) || !(wM > 0)) return null;
+      return { minLat: b.getSouth(), maxLat: b.getNorth(), minLng: b.getWest(), maxLng: b.getEast(),
+               pw, ph, mppLat: hM / ph, mppLng: wM / pw };
+    } catch (e) { return null; }
+  }
+  return null;
+}
+
+function clearMarkers() {
+  STATE.markers.forEach(m => {
+    try {
+      if (STATE.engine === 'kakao' && m.setMap) m.setMap(null);
+      else if (m.remove) m.remove();
+    } catch (e) { }
+  });
+  STATE.markers = [];
+}
+
+/* 마커 칩: 가게 이름 + ★별점만 (영업 상태·가격은 미니 카드에서) */
+function chipHTML(p, sel) {
+  const sc = p[4] ? p[4].toFixed(1) : '';
+  return `<div class="gchip${sel ? ' sel' : ''}" title="${esc(p[0])}">`
+    + `<span class="nm">${esc(p[0])}</span>`
+    + (sc ? `<span class="st">★${sc}</span>` : '')
+    + `</div>`;
+}
+
+function clusterHTML(n) {
+  const s = n < 10 ? 34 : (n < 100 ? 42 : 50);
+  const fs = n < 10 ? 13.5 : (n < 100 ? 14.5 : 15.5);
+  return `<div class="gcluster" style="width:${s}px;height:${s}px;font-size:${fs}px" title="이 근처 ${n}곳 · 눌러서 확대">${n}</div>`;
+}
+
+/* 마커 하나를 지도에 얹는다 (카카오 CustomOverlay / Leaflet divIcon 공통) */
+function drawOverlay(html, lat, lng, isSel, onClick) {
+  if (STATE.engine === 'kakao' && STATE.kmap) {
+    const el = document.createElement('div');
+    el.className = 'gpin';
+    el.innerHTML = html;
+    if (onClick) el.onclick = ev => { if (ev) ev.stopPropagation(); lastChipClick = Date.now(); onClick(); };
+    const ov = new kakao.maps.CustomOverlay({
+      position: new kakao.maps.LatLng(lat, lng), content: el,
+      xAnchor: 0, yAnchor: 0, zIndex: isSel ? 30 : 10   // 가운데 정렬은 .gpin 의 transform 이 맡는다
+    });
+    ov.setMap(STATE.kmap);
+    STATE.markers.push(ov);
+  } else if (STATE.lmap) {
+    const icon = L.divIcon({ html: `<div class="gpin">${html}</div>`, className: '', iconSize: [0, 0], iconAnchor: [0, 0] });
+    const mk = L.marker([lat, lng], { icon, zIndexOffset: isSel ? 500 : 0 }).addTo(STATE.lmap);
+    if (onClick) mk.on('click', () => { lastChipClick = Date.now(); onClick(); });
+    STATE.markers.push(mk);
+  }
+}
+
+/* 숫자 클러스터를 누르면 그 근처로 확대 */
+function zoomIntoCluster(lat, lng) {
+  lastChipClick = Date.now();
+  if (STATE.engine === 'kakao' && STATE.kmap) {
+    STATE.kmap.setLevel(Math.max(1, STATE.kmap.getLevel() - 2), { anchor: new kakao.maps.LatLng(lat, lng) });
+  } else if (STATE.lmap) {
+    STATE.lmap.setView([lat, lng], Math.min(19, STATE.lmap.getZoom() + 2));
+  }
+  scheduleMapRender(240);
+}
+
+function scheduleMapRender(delay) {
+  if (markerTimer) clearTimeout(markerTimer);
+  markerTimer = setTimeout(() => { markerTimer = null; renderMap(); }, delay || 120);
+}
+
 function renderMap() {
   if (!STATE.mapReady) return;
   const all = filtered();
-  const arr = all.filter(inView).slice(0, 200);
-  // 목록에 아무것도 없을 때만 '고기 없소' — 지도 경계만 비었을 때는 띄우지 않는다
   $('mapEmpty').style.display = all.length ? 'none' : 'grid';
+  clearMarkers();
+  if (STATE.user) drawUserMarker(STATE.user.lat, STATE.user.lng);
+
+  const selId = STATE.sel;
+  const vm = viewMetrics();
+  if (!vm) {   // 지도 크기를 아직 못 읽는 순간: 가까운 순서로 칩만
+    all.slice(0, 120).forEach(p => drawOverlay(chipHTML(p, p[10] === selId), p[1], p[2], p[10] === selId, () => selectPlace(p[10])));
+    return;
+  }
+
+  const padLat = (vm.maxLat - vm.minLat) * VIEW_PAD, padLng = (vm.maxLng - vm.minLng) * VIEW_PAD;
+  const vis = all.filter(p => p[1] >= vm.minLat - padLat && p[1] <= vm.maxLat + padLat
+                           && p[2] >= vm.minLng - padLng && p[2] <= vm.maxLng + padLng);
+
+  // 화면 픽셀 격자로 묶는다 — 축소하면 칸이 넓어져 겹치는 칩이 숫자 하나가 된다
+  const cellLat = Math.max(1e-7, (CELL_H * vm.mppLat) / 111320);
+  const cellLng = Math.max(1e-7, (CELL_W * vm.mppLng) / (111320 * Math.max(0.2, Math.cos((vm.minLat * Math.PI) / 180))));
+  const buckets = new Map();
+  let selPlace = null;
+  vis.forEach(p => {
+    if (p[10] === selId) { selPlace = p; return; }   // 선택한 곳은 항상 따로
+    const k = Math.floor(p[1] / cellLat) + '_' + Math.floor(p[2] / cellLng);
+    let b = buckets.get(k);
+    if (!b) { b = []; buckets.set(k, b); }
+    b.push(p);
+  });
+
+  buckets.forEach(b => {
+    if (b.length === 1) {
+      const p = b[0];
+      drawOverlay(chipHTML(p, false), p[1], p[2], false, () => selectPlace(p[10]));
+      return;
+    }
+    let sLat = 0, sLng = 0;
+    b.forEach(p => { sLat += p[1]; sLng += p[2]; });
+    const cl = sLat / b.length, cg = sLng / b.length;
+    drawOverlay(clusterHTML(b.length), cl, cg, false, () => zoomIntoCluster(cl, cg));
+  });
+
+  if (selPlace) drawOverlay(chipHTML(selPlace, true), selPlace[1], selPlace[2], true, () => selectPlace(selPlace[10]));
+}
+
+/* ── 마커를 누르면 뜨는 하단 미니 카드 ── */
+function selectPlace(id) {
+  const p = placeById(id);
+  if (!p) return;
+  STATE.sel = id;
+  showMiniCard(p);
+  panToPlace(p);
+  renderMap();
+  renderList();
+}
+
+function showMiniCard(p) {
+  const st = statusOf(p[12]);
+  const prices = [];
+  if (p[6]) prices.push(`<span class="price-chip">🍺 소주 ${fmt(p[6])}</span>`);
+  if (p[14]) prices.push(`<span class="price-chip">🥩 삼겹 ${fmt(p[14])}</span>`);
+  if (!prices.length && p[7]) prices.push(`<span class="price-chip">🍻 맥주 ${fmt(p[7])}</span>`);
+  const mc = $('miniCard');
+  if (!mc) return;
+  mc.innerHTML = `<button class="mc-main" onclick="openDetail('${p[10]}')">`
+      + `<div class="mc-top"><span class="mc-nm">${esc(p[0])}</span>`
+      + (p[4] ? `<span class="mc-sc">★ ${p[4].toFixed(1)}</span>` : `<span class="mc-sc none">평점 없음</span>`)
+      + `</div>`
+      + `<div class="mc-sub"><span class="open ${st.color || 'unk'}">${st.code === 'open' ? '🟢' : (st.code === 'unk' ? '🕒' : '⚪')} ${st.label}</span>`
+      + `<span class="badge">${esc(p[3])}</span>${p[13] ? '<span class="honor">🏅 백년가게</span>' : ''}`
+      + prices.join('') + `</div>`
+      + `</button>`
+      + `<button class="mc-x" onclick="hideMiniCard(true)" aria-label="닫기">✕</button>`;
+  mc.classList.add('show');
+}
+
+function hideMiniCard(clearSel) {
+  const mc = $('miniCard');
+  if (mc) mc.classList.remove('show');
+  if (clearSel) { STATE.sel = null; renderMap(); renderList(); }
+}
+
+/* ── 지도 이동: 미니 카드에 가리지 않게 살짝 위로 두고 부드럽게 ── */
+function smoothPan(lat, lng, offsetYpx) {
+  let dLat = 0;
+  const vm = viewMetrics();
+  if (vm && vm.mppLat) dLat = ((offsetYpx || 0) * vm.mppLat) / 111320;
+  const tLat = lat - dLat;
   if (STATE.engine === 'kakao' && STATE.kmap) {
-    STATE.markers.forEach(m => m.setMap(null)); STATE.markers = [];
-    arr.forEach(p => {
-      const st = statusOf(p[12]);
-      const color = st.code === 'open' ? '#ff6a1a' : '#9c948a';
-      const sel = STATE.sel === p[10];
-      const el = document.createElement('div');
-      el.style.cssText = 'transform:translate(-50%,-100%);cursor:pointer';
-      el.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center">
-        <div style="background:${sel ? '#1a1512' : '#fff'};color:${sel ? '#fff' : '#1a1512'};border:2px solid ${sel ? '#ff6a1a' : color};
-          padding:3px 7px;border-radius:10px;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.18);max-width:132px;overflow:hidden;text-overflow:ellipsis">
-          ${p[4] ? '⭐' + p[4].toFixed(1) + ' ' : ''}${esc(p[0])}</div>
-        <div style="width:2px;height:#{7}px;background:${color}"></div>
-        <div style="width:9px;height:9px;border-radius:50%;background:${color};box-shadow:0 0 0 2px rgba(255,255,255,.85)"></div>
-      </div>`;
-      el.onclick = () => openDetail(p[10]);
-      const ov = new kakao.maps.CustomOverlay({ position: new kakao.maps.LatLng(p[1], p[2]), content: el, yAnchor: 1 });
-      ov.setMap(STATE.kmap);
-      STATE.markers.push(ov);
-    });
+    STATE.kmap.panTo(new kakao.maps.LatLng(tLat, lng));
   } else if (STATE.lmap) {
-    STATE.markers.forEach(m => STATE.lmap.removeLayer(m)); STATE.markers = [];
-    arr.forEach(p => {
-      const st = statusOf(p[12]);
-      const color = st.code === 'open' ? '#ff6a1a' : '#9c948a';
-      const mk = L.circleMarker([p[1], p[2]], { radius: STATE.sel === p[10] ? 10 : 7, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 })
-        .addTo(STATE.lmap).bindTooltip(p[0], { permanent: false });
-      mk.on('click', () => openDetail(p[10]));
-      STATE.markers.push(mk);
+    STATE.lmap.panTo([tLat, lng], { animate: true, duration: 0.6 });
+  }
+}
+
+function panToPlace(p) {
+  const mc = $('miniCard');
+  const ch = mc && mc.classList.contains('show') ? mc.offsetHeight : 0;
+  smoothPan(p[1], p[2], Math.min(120, Math.round(ch / 2) + 12));
+}
+
+/* ── 내 위치: 한 번 찍고 끝나지 않고 움직이면 따라온다 ── */
+const GPS = { watch: null, last: null, lastAt: 0, lastLoadAt: 0 };
+
+function drawUserMarker(lat, lng) {
+  const html = '<div class="me"><div class="me-pulse"></div><div class="me-dot"></div></div>';
+  if (STATE.engine === 'kakao' && STATE.kmap) {
+    if (STATE.userMarker && STATE.userMarker.setPosition) {
+      STATE.userMarker.setPosition(new kakao.maps.LatLng(lat, lng));
+      return;
+    }
+    if (STATE.userMarker && STATE.userMarker.setMap) STATE.userMarker.setMap(null);
+    const el = document.createElement('div');
+    el.className = 'me-wrap';
+    el.style.transition = 'left .55s ease, top .55s ease';
+    el.innerHTML = html;
+    STATE.userMarker = new kakao.maps.CustomOverlay({
+      position: new kakao.maps.LatLng(lat, lng), content: el,
+      xAnchor: 0, yAnchor: 0, zIndex: 60
     });
+    STATE.userMarker.setMap(STATE.kmap);
+  } else if (STATE.lmap) {
+    if (STATE.userMarker && STATE.userMarker.setLatLng) { STATE.userMarker.setLatLng([lat, lng]); return; }
+    if (STATE.userMarker && STATE.userMarker.remove) STATE.userMarker.remove();
+    const icon = L.divIcon({ html: `<div class="gpin">${html}</div>`, className: '', iconSize: [0, 0] });
+    STATE.userMarker = L.marker([lat, lng], { icon, zIndexOffset: 1000 }).addTo(STATE.lmap);
+  }
+}
+
+function setFollow(on) {
+  STATE.follow = !!on;
+  const b = $('locBtn');
+  if (b) b.classList.toggle('on', STATE.follow);
+}
+
+function startGpsWatch() {
+  if (GPS.watch !== null || !navigator.geolocation) return;
+  try {
+    GPS.watch = navigator.geolocation.watchPosition(onGpsFix, () => { },
+      { enableHighAccuracy: true, maximumAge: 4000, timeout: 20000 });
+  } catch (e) { GPS.watch = null; }
+}
+
+function stopGpsWatch() {
+  if (GPS.watch === null) return;
+  try { navigator.geolocation.clearWatch(GPS.watch); } catch (e) { }
+  GPS.watch = null;
+}
+
+/* 5초·10m 넘게 움직였을 때만 반영한다 (가만히 있을 때 떨림 방지) */
+function onGpsFix(pos) {
+  if (!pos || !pos.coords) return;
+  const lat = pos.coords.latitude, lng = pos.coords.longitude;
+  if (!isFinite(lat) || !isFinite(lng)) return;
+  const now = Date.now();
+  const moved = GPS.last ? distM(GPS.last.lat, GPS.last.lng, lat, lng) : Infinity;
+  if (GPS.last && now - GPS.lastAt < 5000 && moved < 10) return;
+  const acc = Number(pos.coords.accuracy);
+  if (isFinite(acc) && acc > 150 && GPS.last && moved < 30) return;
+  GPS.last = { lat, lng }; GPS.lastAt = now;
+  STATE.user = { lat, lng };
+  drawUserMarker(lat, lng);
+  if (STATE.follow && (!isFinite(moved) || moved >= 25)) smoothPan(lat, lng, 0);
+  if ((!isFinite(moved) || moved >= 120) && now - GPS.lastLoadAt > 4000) {
+    GPS.lastLoadAt = now;
+    ensureTilesAround(lat, lng).then(() => { if (STATE.follow) renderAll(); });
   }
 }
 
@@ -873,6 +1152,8 @@ function placeById(id) { return STATE.places.find(p => p[10] === id); }
 function openDetail(id) {
   const p = placeById(id); if (!p) return;
   STATE.sel = id;
+  const mcEl = $('miniCard'); if (mcEl) mcEl.classList.remove('show');
+  smoothPan(p[1], p[2], 40);
   $('dName').textContent = p[0];
   const st = statusOf(p[12]);
   $('dTags').innerHTML = `<span class="badge" style="font-size:12px;padding:5px 9px">${esc(p[3])}</span>`
@@ -1059,12 +1340,22 @@ function goMyLocation() {
   toast('내 위치 찾는 중…');
   navigator.geolocation.getCurrentPosition(pos => {
     const la = pos.coords.latitude, ln = pos.coords.longitude;
+    GPS.last = { lat: la, lng: ln }; GPS.lastAt = Date.now();
     STATE.user = { lat: la, lng: ln };
-    setMapCenter(la, ln, 4);
     STATE.center = { lat: la, lng: ln };
-    ensureTilesAround(la, ln).then(renderAll);
+    setFollow(true);
+    ensureTilesAround(la, ln).then(() => {
+      drawUserMarker(la, ln);
+      smoothPan(la, ln, 0);
+      renderAll();
+    });
+    startGpsWatch();   // 이후로는 움직이는 만큼 따라온다
     toast('내 주변 고깃집을 찾았소');
-  }, () => toast('위치 권한이 없으면 지도에서 직접 찾아주세요'), { enableHighAccuracy: true, timeout: 8000 });
+  }, err => {
+    toast(err && err.code === 1
+      ? '위치 권한을 허용하면 내 주변을 바로 찾아 드리오'
+      : '위치를 못 찾았소 · 지도에서 직접 찾아주세요');
+  }, { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 });
 }
 
 /* ── 부위 도감 ── */
