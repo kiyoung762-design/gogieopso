@@ -728,6 +728,7 @@ function initMap() {
         });
         STATE.mapReady = true;
         $('mapNote').textContent = '카카오맵 · 평점은 네이버 플레이스 기준';
+        bindChipPointer();   // 칩을 누르는 순간을 먼저 기억 (지도 click 이 먼저 와도 칩이 살아 있게)
         bindMapEvents();
         renderMap();
       });
@@ -757,6 +758,18 @@ function fallbackLeaflet() {
     $('mapNote').textContent = '지도를 불러오지 못했소 · 목록으로 보세요';
   }
 }
+/* 칩·숫자 묶음을 누르기 시작한 순간을 기록해 둔다 */
+function bindChipPointer() {
+  if (window.__chipPointerBound) return;
+  window.__chipPointerBound = true;
+  const mark = ev => {
+    const t = ev && ev.target;
+    if (t && t.closest && t.closest('.gpin')) lastChipClick = Date.now();
+  };
+  document.addEventListener('mousedown', mark, true);
+  document.addEventListener('touchstart', mark, true);
+}
+
 function bindMapEvents() {
   if (STATE.engine === 'kakao' && STATE.kmap) {
     kakao.maps.event.addListener(STATE.kmap, 'idle', () => {
@@ -768,7 +781,7 @@ function bindMapEvents() {
     // 손으로 지도를 움직이면 '내 위치 따라가기'는 잠시 쉰다 (버튼을 다시 누르면 재개)
     kakao.maps.event.addListener(STATE.kmap, 'dragstart', () => setFollow(false));
     kakao.maps.event.addListener(STATE.kmap, 'click', () => {
-      if (Date.now() - lastChipClick > 350) hideMiniCard(true);
+      if (Date.now() - lastChipClick > 400) hideMiniCard(true);
     });
   } else if (STATE.lmap) {
     STATE.lmap.on('moveend', () => {
@@ -778,7 +791,7 @@ function bindMapEvents() {
       renderAll();
     });
     STATE.lmap.on('dragstart', () => setFollow(false));
-    STATE.lmap.on('click', () => { if (Date.now() - lastChipClick > 350) hideMiniCard(true); });
+    STATE.lmap.on('click', () => { if (Date.now() - lastChipClick > 400) hideMiniCard(true); });
   }
 }
 function setMapCenter(lat, lng, level) {
@@ -1093,7 +1106,7 @@ function showMiniCard(p) {
 function hideMiniCard(clearSel) {
   const mc = $('miniCard');
   if (mc) mc.classList.remove('show');
-  if (clearSel) { STATE.sel = null; renderMap(); renderList(); }
+  if (clearSel && STATE.sel) { STATE.sel = null; renderMap(); renderList(); }
 }
 
 /* ── 지도 이동: 미니 카드에 가리지 않게 살짝 위로 두고 부드럽게 ── */
