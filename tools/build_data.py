@@ -42,6 +42,57 @@ def load_jsonl(path, key='id'):
     return out
 
 
+
+SOJU_PAT = re.compile(r'(소주|참이슬|처음처럼|진로|한라산|청하|이슬톡|순수|대선|자몽)')
+BEER_PAT = re.compile(r'(맥주|생맥|병맥|테라|카스|클라우드|한맥|켈리|버드|오비|하이네켄)')
+SAM_PAT = re.compile(r'(삼겹|오겹|대패|목살)')
+
+
+def price_of(text):
+    m = re.search(r'([0-9][0-9,]{2,7})\s*원?', text or '')
+    if not m:
+        return None
+    v = int(m.group(1).replace(',', ''))
+    return v if 500 <= v <= 500000 else None
+
+
+def derive_prices(n):
+    """저장해 둔 메뉴 목록에서 소주·맥주·삼겹 1인분 가격을 뽑는다(다시 긁지 않는다)."""
+    soju = beer = sam = None
+    menus = n.get('mn') or []
+    for name, disp in menus:
+        val = price_of(disp)
+        if val is None:
+            continue
+        if soju is None and SOJU_PAT.search(name):
+            soju = val
+        if beer is None and BEER_PAT.search(name):
+            beer = val
+    for name, disp in menus:
+        val = price_of(disp)
+        if val is None or not SAM_PAT.search(name):
+            continue
+        if re.search(r'세트|모둠|모듬|한판|한마리|코스|kg|\d+인', name):
+            if '1인' not in name:
+                continue
+        if '인분' in name or '1인' in name:
+            if 4000 <= val <= 45000:
+                sam = val
+                break
+            continue
+        m = re.search(r'(\d{2,4})\s*g', name, re.I)
+        if m:
+            g = int(m.group(1))
+            if 80 <= g <= 400:
+                cand = int(round(val * 200.0 / g / 100.0)) * 100
+                if 4000 <= cand <= 45000 and sam is None:
+                    sam = cand
+            continue
+        if sam is None and 5000 <= val <= 30000:
+            sam = val
+    return (n.get('soju') or soju), (n.get('beer') or beer), sam
+
+
 def badge(cat, name):
     s = (cat or '') + ' ' + (name or '')
     if re.search(r'곱창|막창|대창|양고기|양갈비', s):
@@ -159,6 +210,7 @@ def main():
             rc = int(str(rc).replace(',', '')) if rc not in (None, '') else 0
         except Exception:
             rc = 0
+        pr = derive_prices(n)
         cat = badge(n.get('cat') or p.get('cat'), p['name'])
         rec = [
             p['name'],
@@ -167,23 +219,24 @@ def main():
             cat,
             score,
             rc,
-            n.get('soju'),
-            n.get('beer'),
+            pr[0],
+            pr[1],
             (n.get('roadAddr') or p.get('road') or p.get('full') or ''),
             (p.get('phone') or k.get('phone') or n.get('phone') or ''),
             pid,
             n.get('bk') or '',
             h.get('hr') if any(h.get('hr') or []) else None,
             1 if pid in hits else 0,
-            n.get('sam'),
+            pr[2],
         ]
         i = int(math.floor(p['lat'] / GRID))
         j = int(math.floor(p['lng'] / GRID))
         tiles.setdefault('%d_%d' % (i, j), []).append(rec)
         stats['total'] += 1
         stats['score'] += 1 if score else 0
-        stats['soju'] += 1 if n.get('soju') else 0
-        stats['beer'] += 1 if n.get('beer') else 0
+        stats['soju'] += 1 if pr[0] else 0
+        stats['beer'] += 1 if pr[1] else 0
+        stats['sam'] = stats.get('sam', 0) + (1 if pr[2] else 0)
         stats['hours'] += 1 if h.get('hr') and any(h['hr']) else 0
         stats['phone'] += 1 if rec[9] else 0
         stats['booking'] += 1 if rec[11] else 0

@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="고기없소" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous"></script>
 <style>
   :root{
     --ink:#1a1512; --ink2:#3d332c; --muted:#8b7d72; --line:#eadfd4;
@@ -439,7 +440,7 @@ function distM(a, b, c, d) {
 function distLabel(m) { return m < 1000 ? Math.round(m) + 'm' : (m / 1000).toFixed(1) + 'km'; }
 function hmToMin(s) { const p = String(s).split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
 function minToHM(m) { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = m % 60; return h + ':' + String(mm).padStart(2, '0'); }
-function hmLabel(s) { const p = String(s).split(':'); const h = +p[0], m = +p[1]; return (m ? h + ':' + String(m).padStart(2, '0') : h + '시'); }
+function hmLabel(s) { const p = String(s).split(':'); const h = +p[0] % 24, m = +p[1] || 0; if (h === 0 && m === 0) return '자정'; return (m ? (h || 24) + ':' + String(m).padStart(2, '0') : (h || 24) + '시'); }
 
 /* 영업 상태 계산: hr = ['11:00-23:00|14:00-17:00|22:30', ..., 'off', ...] (월~일) */
 function parseDay(cell) {
@@ -969,6 +970,7 @@ async function boot() {
     const p = placeById(id);
     if (p) { setMapCenter(p[1], p[2], 4); STATE.center = { lat: p[1], lng: p[2] }; ensureTilesAround(p[1], p[2]).then(() => { renderAll(); openDetail(id); }); }
   }
+  if (location.hash === '#cuts') setTab('cuts');
   setTimeout(() => $('splash').classList.add('hide'), 520);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
