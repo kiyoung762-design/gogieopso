@@ -764,7 +764,11 @@ function inView(p) {
     const b = STATE.kmap.getBounds();
     return b.contain(new kakao.maps.LatLng(p[1], p[2]));
   }
-  if (STATE.lmap) return STATE.lmap.getBounds().contains([p[1], p[2]]);
+  if (STATE.lmap) {
+    const sz = STATE.lmap.getSize();
+    if (!sz || !sz.x) return true;      // 지도가 아직 자리를 못 잡았으면 전부 보여 준다
+    return STATE.lmap.getBounds().contains([p[1], p[2]]);
+  }
   return true;
 }
 
@@ -824,8 +828,10 @@ function renderList() {
 
 function renderMap() {
   if (!STATE.mapReady) return;
-  const arr = filtered().filter(inView).slice(0, 200);
-  $('mapEmpty').style.display = arr.length ? 'none' : 'grid';
+  const all = filtered();
+  const arr = all.filter(inView).slice(0, 200);
+  // 목록에 아무것도 없을 때만 '고기 없소' — 지도 경계만 비었을 때는 띄우지 않는다
+  $('mapEmpty').style.display = all.length ? 'none' : 'grid';
   if (STATE.engine === 'kakao' && STATE.kmap) {
     STATE.markers.forEach(m => m.setMap(null)); STATE.markers = [];
     arr.forEach(p => {
