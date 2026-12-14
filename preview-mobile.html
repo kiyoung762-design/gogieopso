@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>부위 도감 — 폰 화면 검수</title>
+<title>고기없소 — 폰 화면 검수</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
   html,body{margin:0;background:#20201e;font-family:system-ui,sans-serif}
@@ -14,33 +14,18 @@
 <body>
 <div class="row">
   <div>
-    <div class="cap">390 × 844 · 소(beef)</div>
-    <iframe class="ph" data-tab="beef" title="beef"></iframe>
+    <div class="cap">390 × 844 · 소</div>
+    <iframe class="ph" title="소"></iframe>
   </div>
   <div>
-    <div class="cap">390 × 844 · 돼지(pork)</div>
-    <iframe class="ph" data-tab="pork" title="pork"></iframe>
+    <div class="cap">390 × 844 · 돼지</div>
+    <iframe class="ph" title="돼지"></iframe>
   </div>
 </div>
 <script>
-  // ?full=1 이면 한 화면에 전부 (검수용)
-  if (new URLSearchParams(location.search).get('full')) {
-    document.querySelectorAll('.ph').forEach(function (f) { f.style.height = '1560px'; });
-  }
-  if (new URLSearchParams(location.search).get('big')) {
-    document.querySelectorAll('.ph').forEach(function (f) { f.style.width = '900px'; f.style.height = '900px'; });
-  }
-  // 서비스워커 캐시를 피해 항상 새로 받는다
   var ts = Date.now();
   document.querySelectorAll('iframe').forEach(function (f) {
-    f.src = 'preview-cuts.html?tab=' + f.dataset.tab + '&v=' + ts;
-  });
-  window.addEventListener('load', function () {
-    setTimeout(function () {
-      document.querySelectorAll('iframe').forEach(function (f) {
-        try { f.contentWindow.scrollTo(0, 0); } catch (e) {}
-      });
-    }, 900);
+    f.src = './?v=' + ts + '#cuts';
   });
 </script>
 </body>

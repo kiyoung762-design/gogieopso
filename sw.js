@@ -1,8 +1,8 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v4';
+const SHELL = 'gogieopso-shell-v5';
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
-  './', './index.html', './manifest.json',
+  './', './index.html', './cuts.js', './manifest.json',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'
 ];
 

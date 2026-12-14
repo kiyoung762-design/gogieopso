@@ -39,8 +39,8 @@
         '<ellipse cx="104.5" cy="149" rx="2.2" ry="1.6" fill="#7d4f33" opacity=".75"/>' +
         '<path d="M107,160 q5,3 9,1" fill="none" stroke="#7d4f33" stroke-width="1.7" stroke-linecap="round"/>' +
         // 꼬리
-        '<path d="M279,102 C292,105 297,115 293,126" fill="none" stroke="#7d4f33" stroke-width="3.4" stroke-linecap="round"/>' +
-        '<circle cx="293" cy="128" r="3.4" fill="#7d4f33"/>'
+        '<path d="M280,101 C297,103 303,113 300,124" fill="none" stroke="#7d4f33" stroke-width="3.6" stroke-linecap="round"/>' +
+        '<circle cx="300" cy="127" r="4" fill="#7d4f33"/>'
     },
     pig: {
       sil: 'M108,158 C100,156 96,148 100,141 C104,134 112,131 120,130 ' +
