@@ -108,33 +108,6 @@
     .minicard .mc-sub .badge,.minicard .mc-sub .honor{display:none}  /* 좁은 화면에서는 이름·별점·영업·가격만 */
   }
 
-  /* ── 모바일: 헤더·검색·필터는 얇게, 지도는 화면 가득 (목록은 아래로 스크롤) ── */
-  @media (max-width:1023px){
-    .hd{padding:6px 12px;gap:8px}
-    .hd img.logo{width:27px;height:27px;border-radius:8px}
-    .hd .brand b{font-size:15.5px;letter-spacing:-.5px}
-    .hd .brand span{font-size:9.5px;margin-top:1px}
-    .hd .icobtn{padding:5px 8px;font-size:10.5px;border-radius:9px}
-    .tabs{padding:0 10px 6px;gap:5px}
-    .tab{padding:6px 0;font-size:12.5px;border-radius:10px}
-
-    .searchbar{padding:7px 10px 4px;gap:6px}
-    .search-wrap input{padding:8px 10px 8px 30px;font-size:13px;border-radius:11px}
-    .search-wrap .si{left:9px;font-size:12px}
-    .locbtn{width:40px;border-radius:11px;font-size:15px}
-    .chips{padding:2px 10px 6px;gap:5px}
-    .chip{padding:5px 10px;font-size:12px}
-
-    /* 지도가 화면을 채운다 — 높이는 JS(fitMapHeight)가 실제 헤더·검색·칩 높이로 다시 맞춘다 */
-    #view-map{display:block;height:auto}
-    .mapbox{flex:none;margin:0 10px;border-radius:16px;
-      height:calc(100vh - 180px);height:calc(100dvh - 180px);min-height:300px}
-    .sheet{max-height:none;margin-top:6px}
-    .sheet-head{padding:8px 12px 6px}
-    .list{overflow:visible;padding:2px 10px 26px}
-    #view-cuts{height:auto;overflow:visible}
-  }
-
   /* 내 위치 점 (숨쉬는 링) */
   .me-wrap{pointer-events:none}
   .me{position:relative;width:16px;height:16px}
@@ -312,6 +285,33 @@
 
   .center{padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;font-weight:800}
   .center .t{font-size:15px;font-weight:900;color:var(--ink2);margin-bottom:6px}
+
+  /* ── 모바일: 헤더·검색·필터는 얇게, 지도는 화면 가득 (목록은 아래로 스크롤) ── */
+  @media (max-width:1023px){
+    .hd{padding:6px 12px;gap:8px}
+    .hd img.logo{width:27px;height:27px;border-radius:8px}
+    .hd .brand b{font-size:15.5px;letter-spacing:-.5px}
+    .hd .brand span{font-size:9.5px;margin-top:1px}
+    .hd .icobtn{padding:5px 8px;font-size:10.5px;border-radius:9px}
+    .tabs{padding:0 10px 6px;gap:5px}
+    .tab{padding:6px 0;font-size:12.5px;border-radius:10px}
+
+    .searchbar{padding:7px 10px 4px;gap:6px}
+    .search-wrap input{padding:8px 10px 8px 30px;font-size:13px;border-radius:11px}
+    .search-wrap .si{left:9px;font-size:12px}
+    .locbtn{width:40px;border-radius:11px;font-size:15px}
+    .chips{padding:2px 10px 6px;gap:5px}
+    .chip{padding:5px 10px;font-size:12px}
+
+    /* 지도가 화면을 채운다 — 높이는 JS(fitMapHeight)가 실제 헤더·검색·칩 높이로 다시 맞춘다 */
+    #view-map{display:block;height:auto}
+    .mapbox{flex:none;margin:0 10px;border-radius:16px;
+      height:calc(100vh - 180px);height:calc(100dvh - 180px);min-height:300px}
+    .sheet{max-height:none;margin-top:6px}
+    .sheet-head{padding:8px 12px 6px}
+    .list{overflow:visible;padding:2px 10px 26px}
+    #view-cuts{height:auto;overflow:visible}
+  }
 
   /* PC */
   @media (min-width:1024px){
@@ -803,6 +803,7 @@ function fitMapHeight() {
   const view = $('view-map');
   if (!box || !view || !MOBILE_MQ.matches) {
     if (box) box.style.height = '';
+    relayoutMap();
     return;
   }
   if (view.classList.contains('hide')) return;

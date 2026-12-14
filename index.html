@@ -286,6 +286,33 @@
   .center{padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;font-weight:800}
   .center .t{font-size:15px;font-weight:900;color:var(--ink2);margin-bottom:6px}
 
+  /* ── 모바일: 헤더·검색·필터는 얇게, 지도는 화면 가득 (목록은 아래로 스크롤) ── */
+  @media (max-width:1023px){
+    .hd{padding:6px 12px;gap:8px}
+    .hd img.logo{width:27px;height:27px;border-radius:8px}
+    .hd .brand b{font-size:15.5px;letter-spacing:-.5px}
+    .hd .brand span{font-size:9.5px;margin-top:1px}
+    .hd .icobtn{padding:5px 8px;font-size:10.5px;border-radius:9px}
+    .tabs{padding:0 10px 6px;gap:5px}
+    .tab{padding:6px 0;font-size:12.5px;border-radius:10px}
+
+    .searchbar{padding:7px 10px 4px;gap:6px}
+    .search-wrap input{padding:8px 10px 8px 30px;font-size:13px;border-radius:11px}
+    .search-wrap .si{left:9px;font-size:12px}
+    .locbtn{width:40px;border-radius:11px;font-size:15px}
+    .chips{padding:2px 10px 6px;gap:5px}
+    .chip{padding:5px 10px;font-size:12px}
+
+    /* 지도가 화면을 채운다 — 높이는 JS(fitMapHeight)가 실제 헤더·검색·칩 높이로 다시 맞춘다 */
+    #view-map{display:block;height:auto}
+    .mapbox{flex:none;margin:0 10px;border-radius:16px;
+      height:calc(100vh - 180px);height:calc(100dvh - 180px);min-height:300px}
+    .sheet{max-height:none;margin-top:6px}
+    .sheet-head{padding:8px 12px 6px}
+    .list{overflow:visible;padding:2px 10px 26px}
+    #view-cuts{height:auto;overflow:visible}
+  }
+
   /* PC */
   @media (min-width:1024px){
     .hd{padding:12px 22px}
@@ -735,6 +762,7 @@ function initMap() {
         bindChipPointer();   // 칩을 누르는 순간을 먼저 기억 (지도 click 이 먼저 와도 칩이 살아 있게)
         bindMapEvents();
         renderMap();
+        fitMapHeight();      // 모바일에서 지도가 화면을 채우도록 (컨테이너가 커진 뒤 relayout)
       });
     } catch (e) { fallbackLeaflet(); }
   };
@@ -758,10 +786,41 @@ function fallbackLeaflet() {
     $('mapNote').textContent = '지도 · 평점은 네이버 플레이스 기준';
     bindMapEvents();
     renderMap();
+    fitMapHeight();
   } catch (e) {
     $('mapNote').textContent = '지도를 불러오지 못했소 · 목록으로 보세요';
   }
 }
+/* ── 모바일: 지도가 화면을 채우게 ── 실제 헤더·검색·칩 높이를 재서 뺀다 */
+const MOBILE_MQ = window.matchMedia('(max-width: 1023px)');
+const MAP_PEEK = 30;   // 지도 아래에 목록 머리(곳수·정렬)가 살짝 보이게
+function relayoutMap() {
+  if (STATE.engine === 'kakao' && STATE.kmap) { try { STATE.kmap.relayout(); } catch (e) { } }
+  if (STATE.lmap) { try { STATE.lmap.invalidateSize(); } catch (e) { } }
+}
+function fitMapHeight() {
+  const box = document.querySelector('.mapbox');
+  const view = $('view-map');
+  if (!box || !view || !MOBILE_MQ.matches) {
+    if (box) box.style.height = '';
+    relayoutMap();
+    return;
+  }
+  if (view.classList.contains('hide')) return;
+  const vv = window.visualViewport;
+  const vh = vv ? vv.height : window.innerHeight;
+  const top = box.getBoundingClientRect().top + window.scrollY;   // 인앱 배너까지 포함한 '지도 위' 높이
+  const h = Math.max(300, Math.round(vh - top - MAP_PEEK));
+  box.style.height = h + 'px';
+  relayoutMap();
+}
+let fitTimer = null;
+function scheduleFitMap() { clearTimeout(fitTimer); fitTimer = setTimeout(fitMapHeight, 120); }
+window.addEventListener('resize', scheduleFitMap);
+window.addEventListener('orientationchange', () => setTimeout(fitMapHeight, 250));
+window.addEventListener('load', () => setTimeout(fitMapHeight, 60));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleFitMap);
+
 /* 칩·숫자 묶음을 누르기 시작한 순간을 기록해 둔다 */
 function bindChipPointer() {
   if (window.__chipPointerBound) return;
@@ -1372,8 +1431,7 @@ function setTab(tab) {
   $('view-map').classList.toggle('hide', tab !== 'map');
   $('view-cuts').classList.toggle('hide', tab !== 'cuts');
   if (tab === 'map') setTimeout(() => {
-    if (STATE.engine === 'kakao' && STATE.kmap) STATE.kmap.relayout();
-    if (STATE.lmap) STATE.lmap.invalidateSize();
+    fitMapHeight();     // 숨어 있던 동안 높이가 0이었으니 다시 맞추고 relayout
     renderMap();
   }, 60);
   if (tab === 'cuts') renderCuts();
@@ -1474,6 +1532,7 @@ function setupInstall() {
 function dismissInAppBar() {
   $('inAppBar').classList.remove('show');
   try { sessionStorage.setItem('hideInAppBar', '1'); } catch (e) { }
+  fitMapHeight();   // 배너가 사라진 만큼 지도가 커진다
 }
 function handleInAppAction() {
   // 카카오톡: 사파리(아이폰)/기본 브라우저(안드로이드)로 넘긴다
@@ -1491,6 +1550,7 @@ async function boot() {
   $('chips').innerHTML = CATS.map(c => `<button class="chip${c.key === '전체' ? ' on' : ''}" data-cat="${c.key}" onclick="setCat('${c.key}')">${c.emoji} ${c.label}</button>`).join('');
   $('q').addEventListener('input', e => { STATE.q = e.target.value; renderAll(); });
   setupInstall();
+  fitMapHeight();      // initMap 전에 지도 칸 높이를 먼저 잡아 둔다
   await loadTileIndex();
   initMap();
   await ensureTilesAround(STATE.center.lat, STATE.center.lng, 1);
@@ -1504,7 +1564,7 @@ async function boot() {
     if (p) { setMapCenter(p[1], p[2], 4); STATE.center = { lat: p[1], lng: p[2] }; ensureTilesAround(p[1], p[2]).then(() => { renderAll(); openDetail(id); }); }
   }
   if (location.hash === '#cuts') setTab('cuts');
-  setTimeout(() => $('splash').classList.add('hide'), 520);
+  setTimeout(() => { $('splash').classList.add('hide'); fitMapHeight(); }, 520);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 boot();
