@@ -27,6 +27,9 @@
   if (new URLSearchParams(location.search).get('full')) {
     document.querySelectorAll('.ph').forEach(function (f) { f.style.height = '1560px'; });
   }
+  if (new URLSearchParams(location.search).get('big')) {
+    document.querySelectorAll('.ph').forEach(function (f) { f.style.width = '900px'; f.style.height = '900px'; });
+  }
   // 서비스워커 캐시를 피해 항상 새로 받는다
   var ts = Date.now();
   document.querySelectorAll('iframe').forEach(function (f) {
