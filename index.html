@@ -608,7 +608,7 @@
   </div>
 </div>
 
-<script src="cuts.js?v=12"></script>
+<script src="cuts.js?v=13"></script>
 <script>
 /* 부위 도감 그림·데이터는 cuts.js 로 옮겼습니다 (CutBook) */
 
@@ -1457,9 +1457,9 @@ function openDetail(id) {
   const cutSec = window.CUT_LINK ? CUT_LINK(p[3], p[0]) : '';
   const cl = $('dCutLink');
   if (cutSec) {
-    const sec = window.CUTS[cutSec];
+    const sec = (window.CutBook && window.CutBook.data[cutSec]) || (window.CUTS && window.CUTS[cutSec]) || {};
     cl.style.display = '';
-    cl.innerHTML = `${sec.emoji} ${sec.label} 부위 설명 보기 <span class="arrow">›</span>`;
+    cl.innerHTML = `${sec.emoji || '🥩'} ${sec.label || '고기'} 부위 설명 보기 <span class="arrow">›</span>`;
     cl.onclick = () => { closeDetail(); setTab('cuts'); setTimeout(() => { if (window.CutBook && CutBook.open(cutSec)) return; const el = $('sec-' + cutSec); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 90); };
   } else cl.style.display = 'none';
 

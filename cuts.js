@@ -90,7 +90,7 @@
      a: 지시선이 닿는 점  •  l: 라벨 자리 {s:'L'|'T'|'R'|'B', x, y} */
   var CUTS = {
     beef: {
-      label: '소', tabEmoji: '🐮', title: '소 부위 도감', fig: 'cow', color: '#c54a3a',
+      label: '소', tabEmoji: '🐮', emoji: '🐮', title: '소 부위 도감', fig: 'cow', color: '#c54a3a',
       cuts: [
         { name: '등심', tag: '소고기의 얼굴',
           line: '한우 하면 제일 먼저 떠오르는 그 자리. 굵은 마블링이 줄줄 흐릅니다.',
@@ -198,7 +198,7 @@
       order: []
     },
     pork: {
-      label: '돼지', tabEmoji: '🐷', title: '돼지 부위 도감', fig: 'pig', color: '#dc9187',
+      label: '돼지', tabEmoji: '🐷', emoji: '🐷', title: '돼지 부위 도감', fig: 'pig', color: '#dc9187',
       cuts: [
         { name: '삼겹살', tag: '국민 고기',
           line: '살과 기름이 세 겹. 설명이 필요 없는 그 부위.',
@@ -282,7 +282,7 @@
       order: []
     },
     gopchang: {
-      label: '곱창·막창', tabEmoji: '🍢', title: '곱창·막창 도감', color: '#eacc8d',
+      label: '곱창·막창', tabEmoji: '🍢', emoji: '🍢', title: '곱창·막창 도감', color: '#eacc8d',
       cuts: [
         { name: '소곱창', tag: '곱의 정석',
           line: '소의 작은창. 기름이 알알이 박혀 고소함이 폭발합니다.',
@@ -307,7 +307,7 @@
       ]
     },
     duck: {
-      label: '오리', tabEmoji: '🦆', title: '오리 도감', color: '#eacc8d',
+      label: '오리', tabEmoji: '🦆', emoji: '🦆', title: '오리 도감', color: '#eacc8d',
       cuts: [
         { name: '오리 로스', tag: '담백한 기름',
           line: '불포화지방이 많은 오리고기. 기름이 고소하지만 느끼하지 않아요.',
@@ -471,6 +471,8 @@
       if (c) pick(cur.animal, c);
     });
   }
+
+  window.CUTS = CUTS;   // 기존 코드(상세 시트의 '부위 설명 보기')가 쓰던 이름
 
   window.CutBook = {
     render: function (el) {
