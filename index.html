@@ -954,6 +954,7 @@ function locateMe(quiet) {
     GPS.last = { lat: la, lng: ln }; GPS.lastAt = Date.now();
     STATE.user = { lat: la, lng: ln };
     STATE.center = { lat: la, lng: ln };
+    STATE.noData = false;
     resetDists();
     setFollow(true);
     ensureTilesAround(la, ln).then(() => {
@@ -1074,10 +1075,12 @@ function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;
 
 function renderList() {
   const arr = filtered();
-  $('cntNum').textContent = STATE.noData ? '0' : fmt(arr.length);
+  // '준비 중' 안내는 지금 중심 주변에 정말 자료가 없을 때만
+  const noData = !!STATE.noData && !nearbyCount(STATE.center.lat, STATE.center.lng, 3000);
+  $('cntNum').textContent = noData ? '0' : fmt(arr.length);
   const el = $('list');
-  if (!arr.length || STATE.noData) {
-    el.innerHTML = STATE.noData
+  if (!arr.length || noData) {
+    el.innerHTML = noData
       ? `<div class="center"><div class="t">${esc(STATE.noDataLabel || '이 지역')} 근처는 아직 준비 중이에요 🥩</div>
          지금은 서울·부산·광주·경기 쪽 고깃집이 들어 있어요. 매일 새벽에 조금씩 늘리고 있습니다.<br>
          <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">
