@@ -55,7 +55,7 @@
       line: '#a2585a',
       details:
         // 귀
-        '<path d="M131,108 L122,88 C121,83 127,81 131,86 L145,100 Z" fill="#f3b7b2" stroke="#a2585a" stroke-width="1.8" stroke-linejoin="round"/>' +
+        '<path d="M129,110 L119,97 C116,93 121,88 126,92 L141,103 Z" fill="#f3b7b2" stroke="#a2585a" stroke-width="1.8" stroke-linejoin="round"/>' +
         // 볼
         '<ellipse cx="119" cy="154" rx="6.6" ry="4.2" fill="#ff8f95" opacity=".38"/>' +
         // 눈
@@ -68,7 +68,7 @@
         // 입
         '<path d="M108,158 q6,3 10,0" fill="none" stroke="#a2585a" stroke-width="1.7" stroke-linecap="round"/>' +
         // 꼬리
-        '<path d="M302,130 C311,127 314,136 307,138 C302,140 299,135 303,133" fill="none" stroke="#a2585a" stroke-width="3.2" stroke-linecap="round"/>'
+        '<path d="M300,126 C312,122 316,134 307,137 C301,139 297,132 302,130" fill="none" stroke="#a2585a" stroke-width="3.4" stroke-linecap="round"/>'
     }
   };
 
@@ -137,7 +137,7 @@
           texture: '마블링 적음 · 담백하고 씹는 맛',
           tip: '불을 약하게, 오래 굽지 마세요.',
           when: '고소한 기름기가 부담스러울 때', price: '100g 1.2~1.8만원',
-          color: '#cf6a52', r: [130, 112, 26, 54, 10], a: [140, 140], l: { s: 'L', x: 94, y: 118 } },
+          color: '#cf6a52', e: { x: 142, y: 138, rx: 11, ry: 27, rot: -6 }, a: [142, 138], l: { s: 'L', x: 94, y: 118 } },
         { name: '살치살', tag: '한 마리에 한 점',
           line: '소 한 마리에서 한두 점 나오는 귀한 자리. 대신 귀하니까 비싸요.',
           texture: '마블링 최상 · 부드러움과 기름의 정점',
