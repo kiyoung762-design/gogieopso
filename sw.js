@@ -1,5 +1,5 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v8'; // v8: 전국 확장(2만 8천여 곳) + 준비 중 안내 문구 갱신
+const SHELL = 'gogieopso-shell-v9'; // v9: 가게 이름 검색(전국 인덱스) + 양고기·양꼬치 키워드 보강
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
   './', './index.html', './cuts.js', './pkl-auth.js', './manifest.json',

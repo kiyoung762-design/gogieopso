@@ -15,7 +15,16 @@ ROOT = os.path.dirname(BASE)
 TMP = os.path.join(BASE, 'tmp')
 DATA = os.path.join(ROOT, 'data')
 GRID = 0.05
-DOWNLOADS = os.path.abspath(os.path.join(ROOT, '..', '..', 'downloads'))
+DOWNLOADS_CANDS = [os.path.abspath(os.path.join(ROOT, '..', 'downloads')),
+                   os.path.abspath(os.path.join(ROOT, '..', '..', 'downloads')),
+                   '/workspace/downloads']
+
+
+def download_dir():
+    for d in DOWNLOADS_CANDS:
+        if os.path.isdir(d):
+            return d
+    return DOWNLOADS_CANDS[0]
 
 
 def norm(s):
@@ -95,8 +104,10 @@ def derive_prices(n):
 
 def badge(cat, name):
     s = (cat or '') + ' ' + (name or '')
-    if re.search(r'곱창|막창|대창|양고기|양갈비', s):
+    if re.search(r'곱창|막창|대창', s):
         return '곱창'
+    if re.search(r'양고기|양꼬치|양갈비', s):
+        return '양고기'
     if re.search(r'오리', s):
         return '오리'
     if re.search(r'갈비', s):
@@ -111,11 +122,12 @@ def badge(cat, name):
 
 
 def load_baeknyeon():
-    cands = [p for p in os.listdir(DOWNLOADS) if p.endswith('.csv') and '백년가게' in p]
+    dl = download_dir()
+    cands = [p for p in os.listdir(dl) if p.endswith('.csv') and '백년가게' in p] if os.path.isdir(dl) else []
     if not cands:
-        print('!! 백년가게 CSV 없음')
+        print('!! 백년가게 CSV 없음 (%s)' % dl)
         return []
-    path = os.path.join(DOWNLOADS, sorted(cands)[-1])
+    path = os.path.join(dl, sorted(cands)[-1])
     raw = open(path, 'rb').read()
     for enc in ('utf-8-sig', 'cp949'):
         try:
@@ -186,6 +198,22 @@ def match_baeknyeon(places, baek):
 
 def main():
     places = load_jsonl(os.path.join(TMP, 'places_list.jsonl'))
+    # 같은 가게가 다른 id로 두 번 들어오는 경우가 있다(수집 경로가 달라서).
+    # 이름 + 좌표(약 100m)로 하나만 남기고, 정보가 많은 쪽을 쓴다.
+    merged = {}
+    for pid, p in places.items():
+        k = (norm(p['name']), round(p['lat'], 3), round(p['lng'], 3))
+        cur = merged.get(k)
+        if cur is None:
+            merged[k] = p
+            continue
+        a = (bool(cur.get('score')), bool(cur.get('rc')), bool(cur.get('phone')))
+        b = (bool(p.get('score')), bool(p.get('rc')), bool(p.get('phone')))
+        if sum(b) > sum(a):
+            merged[k] = p
+    if len(merged) != len(places):
+        print('중복 정리 %d → %d곳' % (len(places), len(merged)))
+    places = {p['id']: p for p in merged.values()}
     kk = load_jsonl(os.path.join(TMP, 'enrich_kakao.jsonl'))
     nv = load_jsonl(os.path.join(TMP, 'enrich_naver.jsonl'))
     hr = load_jsonl(os.path.join(TMP, 'enrich_hours.jsonl'))
@@ -254,6 +282,12 @@ def main():
         json.dump({'v': 1, 'grid': GRID, 'keys': sorted(tiles)}, f, separators=(',', ':'))
     with open(os.path.join(DATA, 'summary.json'), 'w', encoding='utf-8') as f:
         json.dump(stats, f, ensure_ascii=False, indent=1)
+    # 이름 검색용 인덱스 — 앱이 전국 가게를 이름으로 바로 찾을 수 있게 [이름, lat, lng, id]만 담는다
+    idx = [[p['name'], round(p['lat'], 4), round(p['lng'], 4), p['id']] for p in places.values()]
+    idx.sort(key=lambda r: r[0])
+    with open(os.path.join(DATA, 'search.json'), 'w', encoding='utf-8') as f:
+        json.dump(idx, f, ensure_ascii=False, separators=(',', ':'))
+    print('검색 인덱스 %d곳, %.0fKB' % (len(idx), os.path.getsize(os.path.join(DATA, 'search.json')) / 1024))
     print('tiles %d, places %d' % (len(tiles), stats['total']))
     print(json.dumps(stats, ensure_ascii=False))
 

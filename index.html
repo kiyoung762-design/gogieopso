@@ -64,7 +64,20 @@
   main{display:block}
   #view-map{display:flex;flex-direction:column;height:calc(100vh - 110px);height:calc(100dvh - 110px)}
   #view-map.hide,#view-cuts.hide{display:none}
-  .searchbar{padding:10px 12px 6px;display:flex;gap:7px}
+  .searchbar{padding:10px 12px 6px;display:flex;gap:7px;position:relative}
+  /* 가게 이름 검색 결과 — 검색창 아래로 펼쳐지는 목록 */
+  .qres{position:absolute;left:12px;right:12px;top:calc(100% - 2px);background:#fff;border:1.5px solid var(--line);
+    border-radius:14px;box-shadow:0 14px 32px rgba(40,25,10,.18);max-height:54vh;overflow:auto;z-index:60;display:none}
+  .qres.show{display:block}
+  .qres .qh{position:sticky;top:0;background:#fff;padding:9px 12px 7px;font-size:11.5px;font-weight:900;color:#8b7d72;
+    display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
+  .qres .qr{display:flex;gap:8px;align-items:center;width:100%;padding:10px 12px;border:0;border-bottom:1px solid #f4eee8;
+    background:#fff;text-align:left;cursor:pointer}
+  .qres .qr:last-child{border-bottom:0}
+  .qres .qr b{font-size:13px;font-weight:900;color:var(--ink);line-height:1.25}
+  .qres .qr .ad{font-size:11px;font-weight:700;color:#a2948a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+  .qres .qr .d{margin-left:auto;font-size:11.5px;font-weight:800;color:#8b7d72;white-space:nowrap}
+  .qres .qnone{padding:12px;font-size:12px;font-weight:700;color:#8b7d72}
   .search-wrap{flex:1;position:relative}
   .search-wrap input{width:100%;padding:11px 12px 11px 34px;border-radius:13px;border:1.5px solid var(--line);
     background:#fff;font-size:13.5px;font-weight:700;color:var(--ink);outline:none}
@@ -470,6 +483,7 @@
         <input id="q" type="search" placeholder="가게 이름·지역으로 찾기 (예: 곱창, 수완지구)" autocomplete="off" />
       </div>
       <button class="locbtn" id="locBtn" onclick="goMyLocation()" title="내 위치로 따라가기">📍</button>
+      <div class="qres" id="qres"></div>
     </div>
     <div class="chips" id="chips"></div>
     <div class="mapbox">
@@ -648,6 +662,7 @@ const CATS = [
   { key: '소고기', label: '소고기·한우', emoji: '🥩' },
   { key: '갈비', label: '갈비', emoji: '🍖' },
   { key: '곱창', label: '곱창·막창', emoji: '🍢' },
+  { key: '양고기', label: '양고기·양꼬치', emoji: '🐑' },
   { key: '오리', label: '오리', emoji: '🦆' },
   { key: '고기', label: '그 외 고기', emoji: '🍲' }
 ];
@@ -860,6 +875,103 @@ function setMapCenter(lat, lng, level) {
   } else if (STATE.lmap) {
     STATE.lmap.setView([lat, lng], level ? Math.max(4, 18 - level * 2) : STATE.lmap.getZoom());
   }
+}
+
+/* ── 가게 이름 검색 ─────────────────────────────────────────
+   data/search.json 은 전국 가게 이름·좌표만 담은 인덱스(약 1.6MB).
+   검색창에 '일품대패'처럼 가게 이름을 넣으면 지금 화면과 상관없이
+   전국 지점을 바로 찾아 목록으로 보여 주고, 누르면 그 자리로 이동한다. */
+const QIDX = { rows: null, loading: false };
+function normQ(s) { return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+
+async function loadSearchIndex() {
+  if (QIDX.rows || QIDX.loading) return QIDX.rows;
+  QIDX.loading = true;
+  try {
+    const r = await fetch('data/search.json', { cache: 'force-cache' });
+    QIDX.rows = await r.json();
+  } catch (e) { QIDX.rows = []; }
+  QIDX.loading = false;
+  renderQuick($('q').value);
+  return QIDX.rows;
+}
+
+function quickMatches(q, limit) {
+  const n = normQ(q);
+  if (!n || !QIDX.rows || n.length < 2) return [];
+  const c = STATE.center, out = [];
+  for (const r of QIDX.rows) {
+    const nm = normQ(r[0]);
+    if (!nm.includes(n)) continue;
+    out.push({ name: r[0], lat: r[1], lng: r[2], id: r[3],
+               rank: nm.startsWith(n) ? 0 : 1, d: distM(c.lat, c.lng, r[1], r[2]) });
+  }
+  out.sort((a, b) => a.rank - b.rank || a.name.length - b.name.length || a.d - b.d);
+  return out.slice(0, limit || 40);
+}
+
+function hideQuick() { const b = $('qres'); if (b) { b.classList.remove('show'); b.innerHTML = ''; } }
+
+function renderQuick(raw) {
+  const box = $('qres');
+  if (!box) return;
+  const q = (raw || '').trim();
+  if (q.length < 2 || !QIDX.rows) { hideQuick(); return; }
+  const m = quickMatches(q);
+  if (!m.length) {
+    if (REGION_RE.test(q)) { hideQuick(); return; }   // 동네 이름이면 지역 검색 안내에 맡긴다
+    box.innerHTML = `<div class="qnone">'${esc(q)}' 이름의 가게가 없소 · Enter 를 누르면 지역으로 찾아 볼게요</div>`;
+    box.classList.add('show');
+    return;
+  }
+  box.innerHTML = `<div class="qh"><span>가게 이름 '${esc(q)}' ${fmt(m.length)}곳</span>`
+    + `<span>${REGION_RE.test(q) ? '동네로 보려면 Enter' : '눌러서 바로 이동'}</span></div>`
+    + m.map(r => `<button class="qr" onclick="gotoPlace('${r.id}')">`
+        + `<b>${esc(r.name)}</b><span class="d">${distLabel(r.d)}</span></button>`).join('');
+  box.classList.add('show');
+}
+
+let quickTimer = null;
+function onSearchInput(v) {
+  STATE.q = v;
+  renderAll();
+  if (!QIDX.rows) { loadSearchIndex(); return; }
+  if (quickTimer) clearTimeout(quickTimer);
+  quickTimer = setTimeout(() => renderQuick(v), 140);
+}
+
+async function onSearchSubmit(raw) {
+  const q = (raw || '').trim();
+  if (!q) return;
+  if (!QIDX.rows) await loadSearchIndex();
+  const m = quickMatches(q);
+  if (m.length === 1) { hideQuick(); gotoPlace(m[0].id); return; }
+  if (m.length > 1) {
+    STATE.q = q; renderAll(); renderQuick(q);
+    toast(`'${q}' 가게 ${fmt(m.length)}곳 — 목록에서 고르세요`);
+    return;
+  }
+  hideQuick();
+  searchRegion(q);
+}
+
+async function gotoPlace(id) {
+  hideQuick();
+  const row = (QIDX.rows || []).find(r => String(r[3]) === String(id));
+  let lat, lng;
+  if (row) { lat = row[1]; lng = row[2]; }
+  else { const p0 = placeById(id); if (!p0) return; lat = p0[1]; lng = p0[2]; }
+  setFollow(false);
+  await ensureTilesAround(lat, lng, 1);
+  STATE.center = { lat, lng };
+  STATE.noData = false;
+  resetDists();
+  setMapCenter(lat, lng, 4);
+  $('q').value = ''; STATE.q = '';
+  renderAll();
+  const p = placeById(id);
+  if (p) { openDetail(id); }
+  else { toast('가게는 찾았는데 정보를 아직 못 불러왔어요 — 지도를 조금 움직여 보세요'); }
 }
 
 /* ── 지역·장소 검색 ─────────────────────────────────────────
@@ -1086,7 +1198,7 @@ function renderList() {
   if (!arr.length || noData) {
     el.innerHTML = noData
       ? `<div class="center"><div class="t">${esc(STATE.noDataLabel || '이 지역')} 근처는 아직 준비 중이에요 🥩</div>
-         지금은 서울·경기·인천·부산·대구·대전·울산·세종·광주·제주와 강원·충청·전라·경북·경남 주요 도시까지 2만 8천여 곳이 들어 있어요.<br>매일 새벽에 조금씩 늘리고 있습니다.<br>
+         지금은 서울·경기·인천·부산·대구·대전·울산·세종·광주·제주와 강원·충청·전라·경북·경남 주요 도시까지 2만 9천여 곳이 들어 있어요.<br>매일 새벽에 조금씩 늘리고 있습니다.<br>
          <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">
            <button class="cbtn" onclick="goMyLocation()">📍 내 주변 보기</button>
            <button class="cbtn ghost" onclick="searchRegion('광주 수완지구')">수완지구 보기</button>
@@ -1873,9 +1985,10 @@ function mergeFavFromCloud() {
 async function boot() {
   // 카테고리 칩
   $('chips').innerHTML = CATS.map(c => `<button class="chip${c.key === '전체' ? ' on' : ''}" data-cat="${c.key}" onclick="setCat('${c.key}')">${c.emoji} ${c.label}</button>`).join('');
-  $('q').addEventListener('input', e => { STATE.q = e.target.value; renderAll(); });
+  $('q').addEventListener('input', e => onSearchInput(e.target.value));
   $('q').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); searchRegion($('q').value); }
+    if (e.key === 'Enter') { e.preventDefault(); onSearchSubmit(e.target.value); }
+    else if (e.key === 'Escape') { hideQuick(); e.target.blur(); }
   });
   setupInstall();
   bindSheetCue();
@@ -1889,6 +2002,7 @@ async function boot() {
   initMap();
   await ensureTilesAround(STATE.center.lat, STATE.center.lng, 1);
   renderAll();
+  setTimeout(loadSearchIndex, 2500);      // 이름 검색 인덱스는 조용히 미리 받아 둔다
   setTimeout(requestLocationOnBoot, 900);   // 허용하면 바로 내 주변으로
   // 샵 딥링크 (?shop=id)
   const qs = new URLSearchParams(location.search || '');

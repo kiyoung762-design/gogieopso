@@ -147,7 +147,16 @@ def main():
             return int(r.get('rc') or 0)
         except Exception:
             return 0
-    todo = [r for i, r in sorted(rows.items(), key=lambda kv: -rc(kv[1])) if i not in done][:limit]
+    todo = [r for i, r in sorted(rows.items(), key=lambda kv: -rc(kv[1])) if i not in done]
+    # BBOX="lat0,lat1,lng0,lng1" — 특정 동네(예: 수완지구)를 먼저 채우고 싶을 때
+    bbox = os.environ.get('BBOX', '')
+    if bbox:
+        try:
+            la0, la1, ln0, ln1 = [float(v) for v in bbox.split(',')]
+            todo = [r for r in todo if la0 <= r['lat'] <= la1 and ln0 <= r['lng'] <= ln1]
+        except Exception:
+            print('!! BBOX 형식 오류:', bbox, flush=True)
+    todo = todo[:limit]
     print('places %d, done %d, todo %d' % (len(rows), len(done), len(todo)), flush=True)
     q = queue.Queue()
     for r in todo:

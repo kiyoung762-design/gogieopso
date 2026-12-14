@@ -39,12 +39,16 @@ AREAS = [
 ]
 
 GOGI_CATS = ['육류,고기', '소고기', '돼지고기', '삼겹살', '갈비', '곱창', '막창',
-             '정육식당', '한우', '숯불', '오리', '양고기', '스테이크', '돼지갈비',
-             '소갈비', '고기요리']
-GOGI_NAME = re.compile(r'(고기|갈비|곱창|막창|삼겹|목살|항정|차돌|한우|정육|숯불|양고기|오겹|대패|돈까스)')
+             '정육식당', '한우', '숯불', '오리', '양고기', '양꼬치', '양갈비', '육회',
+             '불고기', '대패', '스테이크', '돼지갈비', '소갈비', '고기요리', '등갈비',
+             '돼지고기구이', '소고기구이', '갈매기', '한돈', '화로구이']
+GOGI_NAME = re.compile(r'(고기|갈비|곱창|막창|삼겹|목살|항정|차돌|한우|정육|숯불|양고기|오겹|대패|돈까스'
+                       r'|양꼬치|양갈비|육회|불고기|등갈비|갈매기|한돈|스테이크|화로)')
+# 고깃집 앱에 넣지 않는 분류 — 이름에 고기말이 있으면 예외로 살린다.
+# 족발·보쌈은 구이·숯불 중심인 앱 콘셉트와 맞지 않아 뺐고, 꼬리곰탕·국밥은 국물 요리라 뺐다.
 EXCLUDE_CAT = ['국밥', '분식', '카페', '디저트', '베이커리', '주점', '호프', '치킨',
-               '횟집', '조개', '장어', '족발', '보쌈', '피자', '중식', '일식', '양식',
-               '뷔페', '한식', '분식', '패스트푸드', '술집', '포차']
+               '닭', '횟집', '조개', '장어', '족발', '보쌈', '피자', '중식', '일식',
+               '양식', '뷔페', '패스트푸드', '술집', '포차', '생선', '해물']
 
 
 def is_gogi(item):
@@ -52,9 +56,12 @@ def is_gogi(item):
     name = item.get('name') or ''
     if item.get('businessCategory') not in ('restaurant', 'cafe', None):
         return False
+    name_hit = bool(GOGI_NAME.search(name))
+    if any(x in cat for x in EXCLUDE_CAT) and not name_hit:
+        return False
     if any(x in cat for x in GOGI_CATS):
         return True
-    if GOGI_NAME.search(name):
+    if name_hit:
         return True
     return False
 
