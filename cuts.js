@@ -22,8 +22,8 @@
            'C150,103 146,104 142,106 L130,110 C126,114 122,120 116,124 ' +
            'C110,127 107,128 106,130 Z',
       farLegs: ['M152,172 h17 v38 a8,8 0 0 1 -17 0 Z', 'M264,170 h17 v40 a8,8 0 0 1 -17 0 Z'],
-      base: '#fbeedd',
-      line: '#7d4f33',
+      base: '#1b1411',
+      line: '#c0a077',
       details:
         // 뿔
         '<path d="M126,107 C120,104 118,98 121,95 C124,92 128,94 127,98" fill="none" stroke="#7d4f33" stroke-width="3.4" stroke-linecap="round"/>' +
@@ -31,7 +31,7 @@
         // 귀
         '<ellipse cx="134" cy="116" rx="9.5" ry="5.8" transform="rotate(24 133 116)" fill="#f0d5b4" stroke="#7d4f33" stroke-width="1.8"/>' +
         // 볼
-        '<ellipse cx="120" cy="146" rx="6.6" ry="4.2" fill="#ff9a83" opacity=".4"/>' +
+        '<ellipse cx="120" cy="146" rx="6.6" ry="4.2" fill="#ff9a83" opacity=".16"/>' +
         // 눈
         '<circle cx="116" cy="130" r="3.1" fill="#3c2517"/>' +
         '<circle cx="117.2" cy="129" r=".9" fill="#fff"/>' +
@@ -51,13 +51,13 @@
            'C145,199 142,196 142,191 L142,179 C132,179 122,174 116,168 ' +
            'C112,164 108,162 108,158 Z',
       farLegs: ['M152,172 h16 v30 a8,8 0 0 1 -16 0 Z', 'M262,170 h16 v32 a8,8 0 0 1 -16 0 Z'],
-      base: '#fdeee9',
-      line: '#a2585a',
+      base: '#1d1513',
+      line: '#c0a077',
       details:
         // 귀
         '<path d="M129,110 L119,97 C116,93 121,88 126,92 L141,103 Z" fill="#f3b7b2" stroke="#a2585a" stroke-width="1.8" stroke-linejoin="round"/>' +
         // 볼
-        '<ellipse cx="119" cy="154" rx="6.6" ry="4.2" fill="#ff8f95" opacity=".38"/>' +
+        '<ellipse cx="119" cy="154" rx="6.6" ry="4.2" fill="#ff8f95" opacity=".16"/>' +
         // 눈
         '<circle cx="121" cy="137" r="3.1" fill="#4a2426"/>' +
         '<circle cx="122.2" cy="136" r=".9" fill="#fff"/>' +
@@ -95,103 +95,103 @@
           texture: '마블링 상 · 씹을수록 고소한 기름맛',
           tip: '두툼하게 썰어 겉만 진하게, 속은 살짝 핑크로. 뒤집기는 한 번만!',
           when: '첫 소고기 접대, 기념일에 한 점씩', price: '100g 2.3~3.5만원',
-          color: '#d33f34', c: [168, 206, 94, 122], a: [186, 107], l: { s: 'T', x: 228, y: 58 } },
+          color: '#5d4133', c: [168, 206, 94, 122], a: [186, 107], l: { s: 'T', x: 228, y: 58 } },
         { name: '안심', tag: '부드러움 끝판왕',
           line: '소 한 마리에 작은 두 덩이뿐. 이가 필요 없는 부위입니다.',
           texture: '마블링 적음 · 결이 곱고 부드러움',
           tip: '너무 익히면 퍽퍽해져요. 30초씩만 굽고 바로 접시로.',
           when: '부모님·아이와 함께, 조용한 식사', price: '100g 2.5~3.8만원',
-          color: '#f7c6b8', e: { x: 240, y: 133, rx: 16, ry: 6, rot: 5 }, a: [240, 133], l: { s: 'R', x: 326, y: 116 } },
+          color: '#43302a', e: { x: 240, y: 133, rx: 16, ry: 6, rot: 5 }, a: [240, 133], l: { s: 'R', x: 326, y: 116 } },
         { name: '채끝', tag: '등심과 안심 사이',
           line: '등심의 풍미와 안심의 부드러움을 반씩 섞은 욕심쟁이 부위.',
           texture: '마블링 중상 · 기름지면서 부드러움',
           tip: '두께 1.5cm 정도가 황금비율. 소금만 살짝 뿌려 드세요.',
           when: '술안주보다는 식사, 스테이크파', price: '100g 2.0~3.0만원',
-          color: '#f09070', c: [206, 240, 94, 122], a: [223, 106], l: { s: 'T', x: 262, y: 58 } },
+          color: '#4a342c', c: [206, 240, 94, 122], a: [223, 106], l: { s: 'T', x: 262, y: 58 } },
         { name: '갈비살', tag: '감칠맛 폭발',
           line: '뼈에서 바로 떼어 낸 살. 씹을수록 진한 맛이 올라옵니다.',
           texture: '마블링 중 · 결이 거칠지만 쫄깃한 감칠맛',
           tip: '센 불에 겉을 바삭하게. 핏물이 나오면 뒤집을 때예요.',
           when: '갈비집 왔으면 이건 무조건', price: '100g 2.2~3.2만원',
-          color: '#e1663f', c: [170, 210, 122, 150], a: [189, 136], l: { s: 'T', x: 190, y: 58 } },
+          color: '#553c31', c: [170, 210, 122, 150], a: [189, 136], l: { s: 'T', x: 190, y: 58 } },
         { name: '차돌박이', tag: '얇고 기름진 한 점',
           line: '차돌처럼 흰 기름이 박힌 부위. 얇게 썰어야 진짜입니다.',
           texture: '마블링 최상 · 입에서 녹는 기름',
           tip: '한 장씩 펼쳐 10초씩. 여러 장 겹치면 기름에 잠겨요.',
           when: '된장찌개 넣기 전, 첫 점으로', price: '100g 1.6~2.6만원',
-          color: '#fbdccb', e: { x: 197, y: 176, rx: 20, ry: 5.5, rot: -2 }, a: [197, 176], l: { s: 'B', x: 216, y: 250 } },
+          color: '#5f463a', e: { x: 197, y: 176, rx: 20, ry: 5.5, rot: -2 }, a: [197, 176], l: { s: 'B', x: 216, y: 250 } },
         { name: '양지', tag: '국물의 왕',
           line: '구워도 맛있지만 국밥·설렁탕으로 더 유명한 부위.',
           texture: '마블링 적음 · 진한 육향, 쫄깃함',
           tip: '구울 땐 얇게 푹 익혀야 질기지 않아요.',
           when: '해장이 필요할 때', price: '100g 1.2~1.8만원',
-          color: '#e08e63', c: [163, 196, 150, 181], a: [179, 164], l: { s: 'B', x: 176, y: 232 } },
+          color: '#46322a', c: [163, 196, 150, 181], a: [179, 164], l: { s: 'B', x: 176, y: 232 } },
         { name: '부채살', tag: '결이 예쁜 그 부위',
           line: '부채를 펼친 듯한 결. 비주얼이 먼저 반깁니다.',
           texture: '마블링 중 · 살짝 씹히는 맛',
           tip: '결 반대 방향으로 썰어야 안 질겨요.',
           when: '사진 찍고 싶은 자리', price: '100g 1.4~2.2만원',
-          color: '#f4a86e', c: [140, 170, 122, 150], a: [154, 136], l: { s: 'L', x: 94, y: 144 } },
+          color: '#503a2f', c: [140, 170, 122, 150], a: [154, 136], l: { s: 'L', x: 94, y: 144 } },
         { name: '목심', tag: '담백한 실속파',
           line: '소의 목덜미. 기름은 적고 고기 맛은 진합니다.',
           texture: '마블링 적음 · 담백하고 씹는 맛',
           tip: '불을 약하게, 오래 굽지 마세요.',
           when: '고소한 기름기가 부담스러울 때', price: '100g 1.2~1.8만원',
-          color: '#cf6a52', e: { x: 142, y: 138, rx: 11, ry: 27, rot: -6 }, a: [142, 138], l: { s: 'L', x: 94, y: 118 } },
+          color: '#3a2b25', e: { x: 142, y: 138, rx: 11, ry: 27, rot: -6 }, a: [142, 138], l: { s: 'L', x: 94, y: 118 } },
         { name: '살치살', tag: '한 마리에 한 점',
           line: '소 한 마리에서 한두 점 나오는 귀한 자리. 대신 귀하니까 비싸요.',
           texture: '마블링 최상 · 부드러움과 기름의 정점',
           tip: '손님이 오셨을 때 한 조각씩. 굽기도 짧게.',
           when: '특별한 날, 딱 한 점', price: '100g 2.5~4.0만원',
-          color: '#f3b0a4', c: [140, 168, 94, 122], a: [153, 108], l: { s: 'T', x: 146, y: 58 } },
+          color: '#684a3a', c: [140, 168, 94, 122], a: [153, 108], l: { s: 'T', x: 146, y: 58 } },
         { name: '업진살', tag: '살얼음동동',
           line: '가슴 부위. 기름이 고기보다 많아요.',
           texture: '마블링 최상 · 기름진 감칠맛',
           tip: '두꺼우면 겉만 익혀도 충분. 마늘과 함께.',
           when: '기름진 고기를 진짜 원할 때', price: '100g 1.6~2.4만원',
-          color: '#f2a184', c: [196, 232, 150, 181], a: [214, 164], l: { s: 'B', x: 250, y: 232 } },
+          color: '#54382d', c: [196, 232, 150, 181], a: [214, 164], l: { s: 'B', x: 250, y: 232 } },
         { name: '치마살', tag: '숨은 보석',
           line: '옆구리 살. 아는 사람만 시키는 부위입니다.',
           texture: '마블링 중 · 진하고 쫄깃한 식감',
           tip: '두툼하게, 겉은 바싹 속은 촉촉하게.',
           when: '고기 고수와 함께', price: '100g 1.4~2.0만원',
-          color: '#c9533f', c: [210, 248, 122, 150], a: [229, 136], l: { s: 'R', x: 326, y: 164 } },
+          color: '#3d2b24', c: [210, 248, 122, 150], a: [229, 136], l: { s: 'R', x: 326, y: 164 } },
         { name: '토시살', tag: '혈육의 맛',
           line: '안창살 옆, 붉은 기운이 도는 부위. 진한 맛이 특징.',
           texture: '마블링 적음 · 철분 향과 쫄깃함',
           tip: '센 불에 짧게. 익히면 수축하니 넉넉히 올리세요.',
           when: '진한 맛을 좋아하는 사람과', price: '100g 1.5~2.2만원',
-          color: '#a83c33', c: [232, 258, 150, 181], a: [245, 165], l: { s: 'R', x: 326, y: 216 } },
+          color: '#5a3d2f', c: [232, 258, 150, 181], a: [245, 165], l: { s: 'R', x: 326, y: 216 } },
         { name: '사태', tag: '국거리·수육 담당',
           line: '소의 다리 살. 힘줄이 많아 오래 끓일수록 국물이 진해집니다.',
           texture: '마블링 거의 없음 · 힘줄의 쫄깃함',
           tip: '구이보다 국·수육. 굽는다면 얇게, 오래.',
           when: '국이나 수육을 직접 할 때', price: '100g 1.0~1.6만원',
-          color: '#cd8062', r: [146, 174, 24, 38, 7], a: [158, 196], l: { s: 'B', x: 140, y: 250 } },
+          color: '#493428', r: [146, 174, 24, 38, 7], a: [158, 196], l: { s: 'B', x: 140, y: 250 } },
         { name: '설도', tag: '볼기살',
           line: '뒷다리 안쪽, 볼기살이라 부르는 자리. 살코기가 실하고 결이 곱습니다.',
           texture: '마블링 적음 · 담백한 살코기',
           tip: '불고기·장조림용. 구우면 살짝 질겨요.',
           when: '불고기감을 찾을 때', price: '100g 1.1~1.7만원',
-          color: '#d98768', c: [248, 292, 122, 150], a: [270, 135], l: { s: 'R', x: 326, y: 140 } },
+          color: '#433029', c: [248, 292, 122, 150], a: [270, 135], l: { s: 'R', x: 326, y: 140 } },
         { name: '우둔', tag: '엉덩이살',
           line: '뒷다리 위쪽. 기름이 적고 살이 단단합니다.',
           texture: '마블링 적음 · 단단하고 진한 맛',
           tip: '얇게 썰어 살짝만. 두꺼우면 퍽퍽해요.',
           when: '가성비로 소고기 먹을 때', price: '100g 1.1~1.8만원',
-          color: '#b04a3c', c: [240, 292, 94, 122], a: [266, 108], l: { s: 'T', x: 294, y: 58 } },
+          color: '#35261f', c: [240, 292, 94, 122], a: [266, 108], l: { s: 'T', x: 294, y: 58 } },
         { name: '홍두깨', tag: '뒷다리 바깥',
           line: '둥근 살덩이 모양에서 이름이 왔습니다. 육회·장조림에도 갑니다.',
           texture: '마블링 적음 · 쫄깃하고 담백',
           tip: '결 반대로 얇게 썰어 짧게.',
           when: '육회·장조림, 가성비', price: '100g 1.0~1.6만원',
-          color: '#c2705a', c: [258, 292, 150, 181], a: [275, 163], l: { s: 'R', x: 326, y: 190 } },
+          color: '#4e372c', c: [258, 292, 150, 181], a: [275, 163], l: { s: 'R', x: 326, y: 190 } },
         { name: '꾸리', tag: '어깨 앞쪽 동글살',
           line: '앞다리 위쪽의 동글동글한 살. 국거리로 많이 나갑니다.',
           texture: '마블링 적음 · 결이 굵고 쫄깃',
           tip: '오래 끓이면 부드러워져요. 구이는 얇게.',
           when: '국·찌개, 실속 구이', price: '100g 1.0~1.6만원',
-          color: '#efc08e', c: [140, 163, 150, 181], a: [151, 164], l: { s: 'L', x: 94, y: 174 } }
+          color: '#5c4234', c: [140, 163, 150, 181], a: [151, 164], l: { s: 'L', x: 94, y: 174 } }
       ],
       order: []
     },
@@ -203,84 +203,84 @@
           texture: '기름 중상 · 고소하고 쫄깃',
           tip: '두툼하게 올리고, 기름이 흐를 때 김치 한 장 올려 드세요.',
           when: '회식, 생일, 그냥 오늘', price: '1인분 1.5~2.0만원',
-          color: '#ee9086', c: [186, 222, 151, 178], a: [203, 165], l: { s: 'B', x: 200, y: 240 } },
+          color: '#5b3b34', c: [186, 222, 151, 178], a: [203, 165], l: { s: 'B', x: 200, y: 240 } },
         { name: '목살', tag: '고기 맛 자체',
           line: '지방보다 살집 위주. 고기 본연의 맛이 진합니다.',
           texture: '기름 중 · 탄력 있고 실한 식감',
           tip: '불을 약하게 오래. 뒤집으며 천천히 익히면 촉촉해요.',
           when: '기름진 게 부담스러운 자리', price: '1인분 1.4~1.9만원',
-          color: '#e8817a', c: [134, 170, 94, 122], a: [150, 108], l: { s: 'T', x: 138, y: 58 } },
+          color: '#4a2f29', c: [134, 170, 94, 122], a: [150, 108], l: { s: 'T', x: 138, y: 58 } },
         { name: '항정살', tag: '돼지고기의 마블링',
           line: '목덜미살. 돼지고기에서 드물게 마블링이 잡히는 부위.',
           texture: '마블링 상 · 아삭하고 부드러운 반전',
           tip: '두께 있게 썰어야 식감이 살아요. 너무 익히지 마세요.',
           when: '돼지고기로 특별함을 보여주고 싶을 때', price: '1인분 1.8~2.5만원',
-          color: '#f7c4b4', c: [126, 150, 123, 150], a: [137, 136], l: { s: 'L', x: 94, y: 120 } },
+          color: '#603f37', c: [126, 150, 123, 150], a: [137, 136], l: { s: 'L', x: 94, y: 120 } },
         { name: '가브리살', tag: '항정살의 친구',
           line: '항정살 옆의 부드러운 살. 물량이 적어 귀합니다.',
           texture: '마블링 중상 · 부드럽고 고소',
           tip: '센 불에 겉만 빠르게. 촉촉한 속을 남기세요.',
           when: '고기집에서 눈 맞으면 바로 시키기', price: '1인분 1.8~2.4만원',
-          color: '#e9948c', c: [150, 176, 123, 150], a: [162, 136], l: { s: 'L', x: 94, y: 144 } },
+          color: '#503029', c: [150, 176, 123, 150], a: [162, 136], l: { s: 'L', x: 94, y: 144 } },
         { name: '갈매기살', tag: '부드러움의 자존심',
           line: '돼지 안심 아래. 돼지고기 중 가장 부드러운 축.',
           texture: '마블링 적음 · 결이 곱고 부드러움',
           tip: '얇게 썰어 짧게 구우면 살얼음처럼 녹아요.',
           when: '아이와 함께, 부드러운 걸 원할 때', price: '1인분 1.6~2.2만원',
-          color: '#f2ada4', c: [208, 232, 123, 150], a: [219, 136], l: { s: 'R', x: 326, y: 140 } },
+          color: '#3f2822', c: [208, 232, 123, 150], a: [219, 136], l: { s: 'R', x: 326, y: 140 } },
         { name: '등갈비', tag: '손이 가는 재미',
           line: '뼈를 따라 붙은 살. 뼈에서 떼어 먹는 맛이 있습니다.',
           texture: '마블링 중 · 결이 굵고 쫄깃',
           tip: '불판 한쪽에 두고 천천히, 겉을 바싹하게.',
           when: '천천히 오래 먹는 자리', price: '1인분 1.6~2.2만원',
-          color: '#d4716a', c: [176, 208, 123, 150], a: [190, 136], l: { s: 'T', x: 182, y: 58 } },
+          color: '#58372f', c: [176, 208, 123, 150], a: [190, 136], l: { s: 'T', x: 182, y: 58 } },
         { name: '오겹살', tag: '삼겹살의 형님',
           line: '겹이 하나 더. 껍질까지 붙어 있어 씹는 맛이 다릅니다.',
           texture: '기름 상 · 껍질의 쫄깃함',
           tip: '껍질 쪽부터 익혀야 바삭해요.',
           when: '삼겹살이 살짝 심심할 때', price: '1인분 1.6~2.1만원',
-          color: '#f9b8a8', c: [150, 186, 151, 178], a: [167, 165], l: { s: 'L', x: 94, y: 170 } },
+          color: '#61413a', c: [150, 186, 151, 178], a: [167, 165], l: { s: 'L', x: 94, y: 170 } },
         { name: '뒷고기', tag: '곱창집의 인기 메뉴',
           line: '지방과 살이 섞인 자투리 부위. 된장·고추장 양념과 찰떡.',
           texture: '기름 중상 · 양념이 배면 최고',
           tip: '양념 뒷고기는 불판을 살짝 낮추고 눌러 굽기.',
           when: '곱창집에서 마지막 한 판', price: '1인분 1.0~1.5만원',
-          color: '#d98a7c', c: [222, 256, 151, 178], a: [238, 165], l: { s: 'B', x: 250, y: 240 } },
+          color: '#472c26', c: [222, 256, 151, 178], a: [238, 165], l: { s: 'B', x: 250, y: 240 } },
         { name: '앞다리', tag: '불고기·찌개 단골',
           line: '어깨살. 기름이 적당히 섞여 양념이 잘 배는 부위입니다.',
           texture: '기름 중 · 씹는 맛과 부드러움 사이',
           tip: '양념 불고기·김치찌개에 최고. 구이엔 조금 질겨요.',
           when: '집에서 불고기 해 먹을 때', price: '1인분 1.0~1.5만원',
-          color: '#cf7a70', r: [142, 174, 26, 26, 8], a: [155, 188], l: { s: 'L', x: 94, y: 206 } },
+          color: '#3a231e', r: [142, 174, 26, 26, 8], a: [155, 188], l: { s: 'L', x: 94, y: 206 } },
         { name: '뒷다리', tag: '볼살·설깃이 여기',
           line: '뒷다리 통째. 부드러운 볼살, 담백한 설깃이 함께 붙어 있습니다.',
           texture: '기름 적음 · 살코기 위주, 담백',
           tip: '수육·보쌈·스테이크용. 구울 땐 얇게.',
           when: '수육·보쌈, 담백한 구이', price: '1인분 1.0~1.5만원',
-          color: '#c9685f', c: [230, 298, 94, 122], r2: [256, 174, 26, 26, 8], a: [266, 110], l: { s: 'T', x: 274, y: 58 } },
+          color: '#552f28', c: [230, 298, 94, 122], r2: [256, 174, 26, 26, 8], a: [266, 110], l: { s: 'T', x: 274, y: 58 } },
         { name: '등심', tag: '담백한 등살',
           line: '등 위쪽 살. 기름이 적어 담백하고 결이 고릅니다.',
           texture: '기름 적음 · 담백하고 부드러움',
           tip: '얇게 썰어 짧게. 오래 구우면 퍽퍽해져요.',
           when: '담백한 구이, 아이와 함께', price: '1인분 1.3~1.8만원',
-          color: '#f0a29a', c: [170, 230, 94, 122], a: [200, 107], l: { s: 'T', x: 222, y: 58 } },
+          color: '#5d4133', c: [170, 230, 94, 122], a: [200, 107], l: { s: 'T', x: 222, y: 58 } },
         { name: '안심', tag: '가장 부드러운 살',
           line: '등심 안쪽의 가느다란 살. 돼지고기에서 제일 부드럽습니다.',
           texture: '기름 거의 없음 · 결이 곱고 연함',
           tip: '센 불에 겉만. 속은 촉촉하게 남기세요.',
           when: '부드러운 걸 원할 때', price: '1인분 1.4~1.9만원',
-          color: '#fbd2c8', e: { x: 236, y: 128, rx: 16, ry: 6, rot: 3 }, a: [236, 128], l: { s: 'R', x: 326, y: 116 } },
+          color: '#43302a', e: { x: 236, y: 128, rx: 16, ry: 6, rot: 3 }, a: [236, 128], l: { s: 'R', x: 326, y: 116 } },
         { name: '잡육', tag: '자투리 실속',
           line: '여러 부위 자투리를 모은 살. 양념 구이로 나오는 경우가 많습니다.',
           texture: '부위마다 다름 · 기름 섞임',
           tip: '된장·고추장 양념에 볶듯이. 값이 착해요.',
           when: '가볍게 한 끼, 볶음밥까지', price: '1인분 0.9~1.3만원',
-          color: '#c98074', c: [232, 262, 123, 150], a: [246, 136], l: { s: 'R', x: 326, y: 164 } }
+          color: '#402822', c: [232, 262, 123, 150], a: [246, 136], l: { s: 'R', x: 326, y: 164 } }
       ],
       order: []
     },
     gopchang: {
-      label: '곱창·막창', tabEmoji: '🍢', title: '곱창·막창 도감', color: '#b9770e',
+      label: '곱창·막창', tabEmoji: '🍢', title: '곱창·막창 도감', color: '#e9c987',
       cuts: [
         { name: '소곱창', tag: '곱의 정석',
           line: '소의 작은창. 기름이 알알이 박혀 고소함이 폭발합니다.',
@@ -305,7 +305,7 @@
       ]
     },
     duck: {
-      label: '오리', tabEmoji: '🦆', title: '오리 도감', color: '#7d6608',
+      label: '오리', tabEmoji: '🦆', title: '오리 도감', color: '#e9c987',
       cuts: [
         { name: '오리 로스', tag: '담백한 기름',
           line: '불포화지방이 많은 오리고기. 기름이 고소하지만 느끼하지 않아요.',
@@ -337,7 +337,7 @@
     if (!fig) return '';
 
     var legs = (fig.farLegs || []).map(function (d) {
-      return '<path d="' + d + '" fill="' + fig.base + '" stroke="' + fig.line + '" stroke-width="2" stroke-linejoin="round" opacity=".9"/>';
+      return '<path d="' + d + '" fill="' + fig.base + '" stroke="' + fig.line + '" stroke-width="1" stroke-linejoin="round" opacity=".8"/>';
     }).join('');
 
     /* 칸(격자) 먼저 — 위에서 아래로, 왼쪽에서 오른쪽으로 그려 경계가 겹치며 이어지게 */
@@ -346,7 +346,7 @@
       .sort(function (p, q) { return (p.c[2] - q.c[2]) || (p.c[0] - q.c[0]); })
       .map(function (c) {
         return '<path class="' + cls(c.name) + '" data-c="' + esc(c.name) + '" d="' + cell(c.c[0], c.c[1], c.c[2], c.c[3]) +
-          '" fill="' + c.color + '" stroke="#fffaf3" stroke-width="2" stroke-linejoin="round"/>';
+          '" fill="' + c.color + '" stroke="rgba(214,196,168,.34)" stroke-width="0.9" stroke-linejoin="round"/>';
       }).join('');
 
     /* 덧그림 — 안쪽 살(타원), 다리·목(둥근 사각) */
@@ -354,10 +354,10 @@
       var s = '';
       if (c.e) s += '<ellipse class="' + cls(c.name) + '" data-c="' + esc(c.name) + '" cx="' + c.e.x + '" cy="' + c.e.y +
         '" rx="' + c.e.rx + '" ry="' + c.e.ry + '" transform="rotate(' + (c.e.rot || 0) + ' ' + c.e.x + ' ' + c.e.y + ')"' +
-        ' fill="' + c.color + '" stroke="#fffaf3" stroke-width="2"/>';
+        ' fill="' + c.color + '" stroke="rgba(214,196,168,.34)" stroke-width="0.9"/>';
       if (c.r) s += '<rect class="' + cls(c.name) + '" data-c="' + esc(c.name) + '" x="' + c.r[0] + '" y="' + c.r[1] +
         '" width="' + c.r[2] + '" height="' + c.r[3] + '" rx="' + (c.r[4] || 6) + '" fill="' + c.color +
-        '" stroke="#fffaf3" stroke-width="2"/>';
+        '" stroke="rgba(214,196,168,.34)" stroke-width="0.9"/>';
       if (c.r2) s += '<rect data-c="' + esc(c.name) + '" x="' + c.r2[0] + '" y="' + c.r2[1] +
         '" width="' + c.r2[2] + '" height="' + c.r2[3] + '" rx="' + (c.r2[4] || 6) + '" fill="' + c.color + '"/>';
       return s;
@@ -376,18 +376,18 @@
       var anchor = l.s === 'L' ? 'end' : l.s === 'R' ? 'start' : 'middle';
       labels += '<text class="labtxt' + (c.name === pick ? ' on' : '') + '" data-c="' + esc(c.name) + '" x="' + l.x + '" y="' + l.y +
         '" text-anchor="' + anchor + '">' + esc(c.name) + '</text>';
-      dots += '<circle class="adot" cx="' + ax + '" cy="' + ay + '" r="2.1" fill="#fffaf3" stroke="' + fig.line + '" stroke-width="1.1"/>';
+      dots += '<circle class="adot" cx="' + ax + '" cy="' + ay + '" r="1.7" fill="#1b1411" stroke="' + fig.line + '" stroke-width="0.8"/>';
     });
 
     return '<svg class="cutfig-svg" viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(sec.title) + ' 그림">' +
       '<defs><clipPath id="' + cid + '"><path d="' + fig.sil + '"/></clipPath></defs>' +
-      '<ellipse cx="205" cy="220" rx="120" ry="7" fill="#2a1a10" opacity=".055"/>' +
+      
       legs +
       '<g clip-path="url(#' + cid + ')">' +
         '<path d="' + fig.sil + '" fill="' + fig.base + '"/>' +
         cells + extra +
       '</g>' +
-      '<path d="' + fig.sil + '" fill="none" stroke="' + fig.line + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="' + fig.sil + '" fill="none" stroke="' + fig.line + '" stroke-width="1.6" stroke-linejoin="round"/>' +
       fig.details +
       '<g class="leads">' + halo + line + '</g>' +
       '<g class="labs">' + labels + '</g>' +
@@ -401,7 +401,7 @@
       '<div><span class="k">맛·식감</span><span class="v">' + esc(c.texture) + '</span></div>' +
       '<div><span class="k">굽기 팁</span><span class="v">' + esc(c.tip) + '</span></div>' +
       '<div><span class="k">어울림</span><span class="v">' + esc(c.when) + '</span></div>' +
-      '<div><span class="k">가격대</span><span class="v">' + esc(c.price || '-') + '</span></div>' +
+      '<div><span class="k">가격대</span><span class="v gold">' + esc(c.price || '-') + '</span></div>' +
     '</div>';
   }
   function cardHTML(animal, name) {
@@ -428,12 +428,14 @@
     }).join('') + '</div>';
 
     if (sec.fig) {
-      h += '<div class="figbox">' + figSVG(cur.animal) + '</div>';
+      const capEn = cur.animal === 'beef' ? 'BEEF CUTS' : 'PORK CUTS';
+      const capKr = cur.animal === 'beef' ? '소 17부위 · 한우' : '돼지 13부위 · 삼겹·목살';
+      h += '<div class="figbox"><div class="figcap"><b>' + capEn + '</b><span>' + capKr + '</span></div>' + figSVG(cur.animal) + '</div>';
       h += '<p class="fighint">부위를 눌러 보세요 · 눌린 부위는 색이 진해집니다</p>';
       h += '<div id="cutDetail">' + cardHTML(cur.animal, cur.pick[cur.animal]) + '</div>';
       h += '<div class="cbchips">' + sec.cuts.map(function (c) {
         return '<button class="cchip' + (c.name === cur.pick[cur.animal] ? ' on' : '') + '" data-c="' + esc(c.name) + '">' +
-          '<span class="sw" style="background:' + c.color + '"></span>' + esc(c.name) + '</button>';
+          esc(c.name) + '</button>';
       }).join('') + '</div>';
     } else {
       h += '<div class="cutgrid">' + sec.cuts.map(function (c) { return oldCardHTML(c, sec.color); }).join('') + '</div>';
