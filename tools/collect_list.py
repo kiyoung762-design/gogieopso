@@ -104,6 +104,7 @@ def main():
     budget = float(sys.argv[1]) if len(sys.argv) > 1 else 240.0
     workers = int(os.environ.get('WORKERS', '3'))
     gap = float(os.environ.get('GAP', '0.45'))
+    cooldown_s = float(os.environ.get('COOLDOWN', '90'))
     cells = load_queue()
     done = set()
     if os.path.exists(DONE):
@@ -119,6 +120,13 @@ def main():
     stats = {'req': 0, 'items': 0, 'gogi': 0, 'err': 0, 'cells': 0}
     started = time.time()
     stop = threading.Event()
+    cool = {'until': 0.0}
+
+    def save_done():
+        tmp = DONE + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(sorted(done), f)
+        os.replace(tmp, DONE)
 
     def run():
         while not stop.is_set():
@@ -128,10 +136,17 @@ def main():
                 return
             cell = cells[idx]
             ok = False
-            for attempt in range(3):
+            for attempt in range(4):
                 if time.time() - started > budget:
                     q.put(idx)
                     return
+                # 429 뒤에는 모든 워커가 같이 쉰다(한 번만 벌고 모두 기다림)
+                while True:
+                    with lock:
+                        wait = cool['until'] - time.time()
+                    if wait <= 0:
+                        break
+                    time.sleep(min(wait, 5))
                 try:
                     with lock:
                         stats['req'] += 1
@@ -156,6 +171,8 @@ def main():
                         stats['gogi'] += len(gogi)
                         stats['cells'] += 1
                         done.add(idx)
+                        if stats['cells'] % 10 == 0:
+                            save_done()
                     ok = True
                     break
                 except Exception as e:
@@ -163,11 +180,12 @@ def main():
                         stats['err'] += 1
                     code = getattr(e, 'code', None)
                     if code == 429:
-                        # 네이버가 버스트를 막는다. 넉넉히 쉬고 다시 시도한다.
-                        print('429 at cell', idx, '- sleeping 75s', flush=True)
-                        time.sleep(75)
+                        # 네이버가 버스트를 막는다. 모든 워커가 넉넉히 쉬고 다시 시도한다.
+                        with lock:
+                            cool['until'] = max(cool['until'], time.time() + cooldown_s)
+                        print('429 at cell %d - all workers pause %ds' % (idx, cooldown_s), flush=True)
                         continue
-                    if attempt == 2:
+                    if attempt == 3:
                         print('fail cell', idx, cell, type(e).__name__, str(e)[:80], flush=True)
                     time.sleep(2 + attempt * 3)
             if ok:
@@ -179,8 +197,7 @@ def main():
         t.start()
     for t in threads:
         t.join()
-    with open(DONE, 'w', encoding='utf-8') as f:
-        json.dump(sorted(done), f)
+    save_done()
     print('done=%d req=%d items=%d gogi=%d err=%d elapsed=%.0fs'
           % (len(done), stats['req'], stats['items'], stats['gogi'], stats['err'], time.time() - started), flush=True)
 

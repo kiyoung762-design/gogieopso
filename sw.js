@@ -1,5 +1,5 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v7'; // v7: 구글 로그인(선택) + 찜한 가게를 기기 사이에 잇기
+const SHELL = 'gogieopso-shell-v8'; // v8: 전국 확장(2만 8천여 곳) + 준비 중 안내 문구 갱신
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
   './', './index.html', './cuts.js', './pkl-auth.js', './manifest.json',
