@@ -437,7 +437,7 @@
       const capEn = cur.animal === 'beef' ? 'BEEF CUTS' : 'PORK CUTS';
       const capKr = cur.animal === 'beef' ? '소 17부위 · 한우' : '돼지 13부위 · 삼겹·목살';
       h += '<div class="figbox"><div class="figcap"><b>' + capEn + '</b><span>' + capKr + '</span></div>' + figSVG(cur.animal) + '</div>';
-      h += '<p class="fighint">부위를 눌러 보세요 · 눌린 부위는 색이 진해집니다</p>';
+      h += '<p class="fighint">부위를 누르면 아래에 설명이 나옵니다 · 눌린 부위는 색이 진해집니다</p>';
       h += '<div id="cutDetail">' + cardHTML(cur.animal, cur.pick[cur.animal]) + '</div>';
       h += '<div class="cbchips">' + sec.cuts.map(function (c) {
         return '<button class="cchip' + (c.name === cur.pick[cur.animal] ? ' on' : '') + '" data-c="' + esc(c.name) + '">' +
