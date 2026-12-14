@@ -933,11 +933,19 @@ function renderQuick(raw) {
 
 let quickTimer = null;
 function onSearchInput(v) {
+  if (QIDX.rows) {
+    // 이름 검색 결과가 있으면 목록 필터는 건드리지 않는다(패널이 답을 보여 준다).
+    // 결과가 없을 때만 예전처럼 목록을 이름으로 걸러 본다.
+    const m = quickMatches(v);
+    STATE.q = m.length ? '' : v;
+    renderAll();
+    if (quickTimer) clearTimeout(quickTimer);
+    quickTimer = setTimeout(() => renderQuick(v), 120);
+    return;
+  }
   STATE.q = v;
   renderAll();
-  if (!QIDX.rows) { loadSearchIndex(); return; }
-  if (quickTimer) clearTimeout(quickTimer);
-  quickTimer = setTimeout(() => renderQuick(v), 140);
+  if (v.trim().length >= 2) loadSearchIndex();
 }
 
 async function onSearchSubmit(raw) {
@@ -947,7 +955,7 @@ async function onSearchSubmit(raw) {
   const m = quickMatches(q);
   if (m.length === 1) { hideQuick(); gotoPlace(m[0].id); return; }
   if (m.length > 1) {
-    STATE.q = q; renderAll(); renderQuick(q);
+    STATE.q = ''; renderAll(); renderQuick(q);
     toast(`'${q}' 가게 ${fmt(m.length)}곳 — 목록에서 고르세요`);
     return;
   }
