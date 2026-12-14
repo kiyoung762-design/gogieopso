@@ -397,7 +397,7 @@
       <div class="sheet-head">
         <div class="cnt"><b id="cntNum">0</b>곳 <span style="font-weight:800;color:#8b7d72">고깃집</span></div>
         <div class="sp"></div>
-        <button class="sheet-cue" onclick="scrollToSheet()">목록 보기 ▾</button>
+        <button class="sheet-cue" onclick="toggleSheetView()">목록 보기 ▾</button>
         <div class="sorts">
           <button class="sort on" data-sort="dist" onclick="setSort('dist')">거리순</button>
           <button class="sort" data-sort="score" onclick="setSort('score')">평점순</button>
@@ -818,6 +818,7 @@ function fitMapHeight() {
   const h = Math.max(300, Math.round(vh - top - MAP_PEEK));
   box.style.height = h + 'px';
   relayoutMap();
+  updateSheetCue();
 }
 let fitTimer = null;
 function scheduleFitMap() { clearTimeout(fitTimer); fitTimer = setTimeout(fitMapHeight, 120); }window.addEventListener('resize', scheduleFitMap);
@@ -828,9 +829,23 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', sche
 /* 목록 머리(곳수·정렬 줄)를 누르면 목록으로 내려간다 — 지도가 화면을 다 채워 손가락으로는 목록까지 잘 안 내려가니까 */
 function scrollToSheet() {
   const sh = document.querySelector('.sheet');
-  if (!sh) return;
-  if (!MOBILE_MQ.matches) return;
+  if (!sh || !MOBILE_MQ.matches) return;
   sh.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function atListView() {
+  const sh = document.querySelector('.sheet');
+  return !!sh && window.scrollY > sh.offsetTop - 140;
+}
+function toggleSheetView() {
+  if (atListView()) window.scrollTo({ top: 0, behavior: 'smooth' });
+  else scrollToSheet();
+}
+function updateSheetCue() {
+  const cue = document.querySelector('.sheet-cue');
+  if (!cue || !MOBILE_MQ.matches) return;
+  const onList = atListView();
+  cue.textContent = onList ? '지도 보기 ▴' : '목록 보기 ▾';
+  cue.dataset.mode = onList ? 'map' : 'list';
 }
 function bindSheetCue() {
   const head = document.querySelector('.sheet-head');
@@ -840,6 +855,8 @@ function bindSheetCue() {
     if (e.target.closest('.sort, .sorts, .sheet-cue')) return;   // 정렬 버튼은 그대로
     scrollToSheet();
   });
+  window.addEventListener('scroll', updateSheetCue, { passive: true });
+  updateSheetCue();
 }
 
 /* 칩·숫자 묶음을 누르기 시작한 순간을 기록해 둔다 */
