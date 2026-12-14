@@ -1,5 +1,5 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v10'; // v10: 이름 검색 + 양고기 칩 + 타일 HTTP 캐시 우회
+const SHELL = 'gogieopso-shell-v11'; // v11: 12-15 데이터 갱신(29,097곳)
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
   './', './index.html', './cuts.js', './pkl-auth.js', './manifest.json',
