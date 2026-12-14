@@ -15,12 +15,26 @@
 <div class="row">
   <div>
     <div class="cap">390 × 844 · 소(beef)</div>
-    <iframe class="ph" id="a" src="preview-cuts.html?tab=beef"></iframe>
+    <iframe class="ph" data-tab="beef" title="beef"></iframe>
   </div>
   <div>
     <div class="cap">390 × 844 · 돼지(pork)</div>
-    <iframe class="ph" id="b" src="preview-cuts.html?tab=pork"></iframe>
+    <iframe class="ph" data-tab="pork" title="pork"></iframe>
   </div>
 </div>
+<script>
+  // 서비스워커 캐시를 피해 항상 새로 받는다
+  var ts = Date.now();
+  document.querySelectorAll('iframe').forEach(function (f) {
+    f.src = 'preview-cuts.html?tab=' + f.dataset.tab + '&v=' + ts;
+  });
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      document.querySelectorAll('iframe').forEach(function (f) {
+        try { f.contentWindow.scrollTo(0, 0); } catch (e) {}
+      });
+    }, 900);
+  });
+</script>
 </body>
 </html>
