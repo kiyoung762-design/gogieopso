@@ -1,5 +1,5 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v9'; // v9: 가게 이름 검색(전국 인덱스) + 양고기·양꼬치 키워드 보강
+const SHELL = 'gogieopso-shell-v10'; // v10: 이름 검색 + 양고기 칩 + 타일 HTTP 캐시 우회
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
   './', './index.html', './cuts.js', './pkl-auth.js', './manifest.json',
@@ -24,10 +24,11 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
 
   // 가게 타일: 네트워크 우선(새로 구운 데이터가 바로 보이게), 실패하면 캐시
+  // — 브라우저 HTTP 캐시에 옛 타일이 남아 새 가게가 안 보이는 일이 있어 no-cache 로 확인한다
   if (url.pathname.includes('/data/')) {
     e.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
+        const fresh = await fetch(req, { cache: 'no-cache' });
         const cache = await caches.open(DATA);
         cache.put(req, fresh.clone());
         return fresh;
