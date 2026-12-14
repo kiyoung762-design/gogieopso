@@ -380,12 +380,16 @@
     });
 
     return '<svg class="cutfig-svg" viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(sec.title) + ' 그림">' +
-      '<defs><clipPath id="' + cid + '"><path d="' + fig.sil + '"/></clipPath></defs>' +
+      '<defs><clipPath id="' + cid + '"><path d="' + fig.sil + '"/></clipPath>' +
+      '<pattern id="hx-' + animal + '" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+        '<line x1="0" y1="0" x2="0" y2="5" stroke="#f8e8cb" stroke-width=".55" opacity=".055"/></pattern></defs>' +
       
       legs +
       '<g clip-path="url(#' + cid + ')">' +
         '<path d="' + fig.sil + '" fill="' + fig.base + '"/>' +
         cells + extra +
+        '<rect x="0" y="0" width="' + VW + '" height="' + VH + '" fill="url(#hx-' + animal + ')"/>' +
+        '<path d="' + fig.sil + '" fill="none" stroke="#000" stroke-width="11" opacity=".16"/>' +
       '</g>' +
       '<path d="' + fig.sil + '" fill="none" stroke="' + fig.line + '" stroke-width="1.6" stroke-linejoin="round"/>' +
       fig.details +
