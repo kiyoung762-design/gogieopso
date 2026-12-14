@@ -23,6 +23,10 @@
   </div>
 </div>
 <script>
+  // ?full=1 이면 한 화면에 전부 (검수용)
+  if (new URLSearchParams(location.search).get('full')) {
+    document.querySelectorAll('.ph').forEach(function (f) { f.style.height = '1560px'; });
+  }
   // 서비스워커 캐시를 피해 항상 새로 받는다
   var ts = Date.now();
   document.querySelectorAll('iframe').forEach(function (f) {
