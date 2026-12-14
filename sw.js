@@ -1,8 +1,8 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v6';
+const SHELL = 'gogieopso-shell-v7'; // v7: 구글 로그인(선택) + 찜한 가게를 기기 사이에 잇기
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
-  './', './index.html', './cuts.js', './manifest.json',
+  './', './index.html', './cuts.js', './pkl-auth.js', './manifest.json',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'
 ];
 

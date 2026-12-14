@@ -451,7 +451,9 @@
     <img class="logo" src="icon-192.png" alt="" />
     <div class="brand"><b>고기없소</b><span>내 주변 고깃집, 한눈에</span></div>
     <div class="sp"></div>
+    <button class="icobtn" onclick="openFavList()" title="찜한 가게 보기">❤️ 찜 <b id="favCount" style="font-weight:900">0</b></button>
     <button class="icobtn" onclick="showInstall()">📲 앱 설치</button>
+    <div id="pklAuth" style="display:flex;align-items:center"></div>
   </div>
   <div class="tabs wrap">
     <button class="tab on" id="tabMap" onclick="setTab('map')">🗺️ 지도</button>
@@ -549,6 +551,7 @@
     <div class="grab"></div>
     <div class="dt-h">
       <h2 id="dName">-</h2>
+      <button class="dt-x" id="dFavBtn" onclick="toggleFav()" aria-label="찜하기" title="찜하기">♡</button>
       <button class="dt-x" onclick="closeDetail()" aria-label="닫기">✕</button>
     </div>
     <div class="dt-tags" id="dTags"></div>
@@ -609,6 +612,7 @@
 </div>
 
 <script src="cuts.js?v=13"></script>
+<script src="pkl-auth.js"></script>
 <script>
 /* 부위 도감 그림·데이터는 cuts.js 로 옮겼습니다 (CutBook) */
 
@@ -1468,6 +1472,7 @@ function openDetail(id) {
 
   $('dSrc').innerHTML = `평점·리뷰·메뉴 가격: 네이버 플레이스 공개 정보 · 영업시간·전화: 카카오맵 장소 정보`
     + (p[13] ? ' · 🏅 백년가게: 중소벤처기업부·소상공인시장진흥공단' : '');
+  paintFav(id);
   $('detail').classList.add('show');
   renderList(); renderMap();
   try { history.replaceState(null, '', '#' + encodeURIComponent(p[0])); } catch (e) { }
@@ -1769,6 +1774,101 @@ function handleInAppAction() {
 }
 function showInstall() { document.getElementById('install-guide').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
+/* ══ 찜 + 구글 로그인(선택) ════════════════════════════════════════════════
+   로그인하지 않아도 찜은 이 기기에만 저장된다. 로그인하면 이 기기의 찜과 계정의
+   찜을 합쳐 기기 사이에 이어진다(기기에만 있던 것은 올리고, 계정에만 있던 것은 내린다). */
+const FAV_KEY = 'gogieopso_fav_v1';
+const PKL_COL = 'favorites';
+let FAV = loadFav();
+
+function loadFav() {
+  try { const o = JSON.parse(localStorage.getItem(FAV_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; }
+  catch (e) { return {}; }
+}
+function saveFav() { try { localStorage.setItem(FAV_KEY, JSON.stringify(FAV)); } catch (e) { } }
+function favCountText() {
+  const n = Object.keys(FAV).length;
+  const el = $('favCount'); if (el) el.textContent = String(n);
+  return n;
+}
+function isFav(id) { return !!FAV[id]; }
+function paintFav(id) {
+  const b = $('dFavBtn'); if (!b) return;
+  const on = isFav(id);
+  b.textContent = on ? '♥' : '♡';
+  b.style.color = on ? '#e11d48' : '#6b5a4c';
+  b.title = on ? '찜 해제' : '찜하기';
+  b.setAttribute('aria-label', b.title);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  favCountText();
+}
+function toggleFav() {
+  const p = placeById(STATE.sel); if (!p) return;
+  const id = String(p[10]);
+  if (FAV[id]) {
+    delete FAV[id]; saveFav(); paintFav(id); toast('찜에서 뺐어요');
+    try { if (window.PKL && window.PKL.user()) window.PKL.del(PKL_COL, id); } catch (e) { }
+  } else {
+    FAV[id] = { name: p[0], addr: p[8] || '', lat: p[1], lng: p[2], cat: p[3] || '', at: Date.now() };
+    saveFav(); paintFav(id); toast('찜했어요 · 로그인하면 기기 사이에 이어져요');
+    try { if (window.PKL && window.PKL.user()) window.PKL.put(PKL_COL, id, FAV[id]); } catch (e) { }
+  }
+}
+function openFavOnMap(id) {
+  const p = placeById(id);
+  const f = FAV[id];
+  const lat = p ? p[1] : (f && f.lat), lng = p ? p[2] : (f && f.lng);
+  if (!isFinite(lat) || !isFinite(lng)) return;
+  setMapCenter(lat, lng, 4);
+  STATE.center = { lat, lng };
+  ensureTilesAround(lat, lng).then(() => {
+    renderAll();
+    if (placeById(id)) openDetail(id);
+    else toast('지금 지도를 그 동네로 옮겼어요 — 목록에서 다시 찾아보세요');
+  });
+}
+function openFavList() {
+  if (!window.PKL) return;
+  window.PKL.sheet(function () {
+    const ids = Object.keys(FAV).sort((a, b) => (FAV[b].at || 0) - (FAV[a].at || 0));
+    return {
+      title: '❤️ 찜한 가게',
+      subtitle: window.PKL.user() ? '로그인한 계정과 이어지는 중' : '이 기기에만 저장돼요',
+      accent: '#ff6a1a',
+      empty: '아직 찜한 가게가 없어요.\n가게 상세에서 ♡를 눌러 담아 보세요.',
+      items: ids.map(function (id) {
+        const f = FAV[id] || {};
+        return {
+          id: id,
+          title: f.name || id,
+          sub: f.addr || '',
+          openLabel: '지도',
+          onOpen: function () { openFavOnMap(id); },
+          onRemove: function () {
+            delete FAV[id]; saveFav(); favCountText(); renderAll();
+            if (STATE.sel === id) paintFav(id);
+            try { if (window.PKL && window.PKL.user()) window.PKL.del(PKL_COL, id); } catch (e) { }
+            toast('찜에서 뺐어요');
+          }
+        };
+      })
+    };
+  });
+}
+function mergeFavFromCloud() {
+  try { if (!window.PKL || !window.PKL.user()) return; } catch (e) { return; }
+  window.PKL.pull(PKL_COL).then(function (remote) {
+    let added = 0; const push = [];
+    Object.keys(remote).forEach(function (id) { if (!FAV[id]) { FAV[id] = remote[id]; added += 1; } });
+    Object.keys(FAV).forEach(function (id) { if (!remote[id]) push.push({ id: id, data: FAV[id] }); });
+    if (push.length) window.PKL.putMany(PKL_COL, push);
+    if (!added) return;
+    saveFav(); favCountText(); renderAll();
+    if (STATE.sel) paintFav(STATE.sel);
+    toast('계정의 찜 ' + added + '곳을 이 기기에 담았어요');
+  }).catch(function () { });
+}
+
 /* ── 시작 ── */
 async function boot() {
   // 카테고리 칩
@@ -1779,6 +1879,11 @@ async function boot() {
   });
   setupInstall();
   bindSheetCue();
+  if (window.PKL) {
+    window.PKL.mount($('pklAuth'), { key: 'gogieopso', theme: 'dark', toast: toast });
+    window.PKL.onUser(function (u) { if (u) mergeFavFromCloud(); });
+  }
+  favCountText();
   fitMapHeight();      // initMap 전에 지도 칸 높이를 먼저 잡아 둔다
   await loadTileIndex();
   initMap();
