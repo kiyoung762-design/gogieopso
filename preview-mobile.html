@@ -14,7 +14,7 @@
 <body>
 <div class="row">
   <div>
-    <div class="cap">390 × 844 · 소</div>
+    <div class="cap">390 × 844 · 지도</div>
     <iframe class="ph" title="소"></iframe>
   </div>
   <div>
@@ -24,9 +24,9 @@
 </div>
 <script>
   var ts = Date.now();
-  document.querySelectorAll('iframe').forEach(function (f) {
-    f.src = './?v=' + ts + '#cuts';
-  });
+  var frames = document.querySelectorAll('iframe');
+  if (frames[0]) frames[0].src = './?v=' + ts;
+  if (frames[1]) frames[1].src = './?v=' + ts + '#cuts';
 </script>
 </body>
 </html>
