@@ -354,6 +354,25 @@
   #inAppBar .go:active{transform:scale(.96)}
   #inAppBar .x{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:12px;display:grid;place-items:center}
 
+  /* ── 약속 잡기 ── */
+  .act.meet{background:linear-gradient(180deg,#8e2f2a,#7a2621);color:#fff;box-shadow:0 8px 20px rgba(140,47,42,.28);
+    grid-column:span 2;font-size:15px;gap:5px}
+  #meet .panel{max-width:460px}
+  .mt-sub{margin:2px 18px 4px;font-size:13px;font-weight:800;color:var(--ink2)}
+  .mt-row{display:flex;align-items:center;gap:10px;padding:9px 18px 0}
+  .mt-k{flex:0 0 42px;font-size:11.5px;font-weight:900;color:#a2927f;letter-spacing:.04em}
+  .mt-row select{flex:1;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    font-size:14px;font-weight:800;color:var(--ink);-webkit-appearance:none;appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,#b9a894 50%),linear-gradient(135deg,#b9a894 50%,transparent 50%);
+    background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  .mt-preview{margin:14px 18px 0;padding:13px 14px;border-radius:14px;background:#1f1815;color:#f2e7d6;
+    font-size:14px;font-weight:800;line-height:1.5;letter-spacing:-.2px}
+  .mt-preview .t{display:block;font-size:10.5px;font-weight:800;color:#e9c987;letter-spacing:.16em;margin-bottom:5px}
+  .mt-acts{display:grid;gap:8px;padding:14px 18px 0}
+  .mt-note{padding:10px 18px 16px;font-size:11px;font-weight:700;color:#8b7d72;line-height:1.5}
+  .dt-meet{margin:12px 18px 0;padding:12px 13px;border-radius:14px;background:#fff4e2;border:1.5px solid #ffcaa2;
+    font-size:13px;font-weight:900;color:#8a4a12;line-height:1.5}
+  .dt-meet b{color:#c8440e}
   .center{padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;font-weight:800}
   .cbtn{background:linear-gradient(180deg,#ff8534,#ff6a1a);color:#fff;font-size:13px;font-weight:900;
     padding:11px 15px;border-radius:12px;box-shadow:0 6px 16px rgba(255,106,26,.25)}
@@ -542,11 +561,13 @@
     <div class="dt-prices" id="dPrices"></div>
     <div class="dt-row" id="dAddrRow"><div class="k">주소</div><div class="v" id="dAddr">-</div></div>
     <details class="dt-week" id="dWeek"><summary>🕒 요일별 영업시간 보기</summary><div class="wk" id="dWeekBody"></div></details>
+    <div class="dt-meet" id="dMeetNote" style="display:none"></div>
     <div class="acts">
       <button class="act primary" id="dCallBtn" onclick="revealPhone()">📞 예약하기</button>
       <a class="act nv" id="dNaverBook" href="#" target="_blank" rel="noopener noreferrer" style="display:none">네이버 예약</a>
       <button class="act ghost" id="dRouteBtn" onclick="openRoute()">🧭 길찾기</button>
       <button class="act ghost" id="dShareBtn" onclick="sharePlace()">💬 카톡 공유</button>
+      <button class="act meet" id="dMeetBtn" onclick="openMeet()">📅 약속 공유 <span style="font-weight:800;font-size:11px;opacity:.75">카톡·당근</span></button>
     </div>
     <div class="phone-box" id="phoneBox">
       <div class="lb">📞 전화 예약</div>
@@ -564,7 +585,30 @@
   </div>
 </div>
 
-<script src="cuts.js?v=11"></script>
+
+<!-- ================= 약속 잡기 ================= -->
+<div class="modal" id="meet">
+  <div class="bd" onclick="closeMeet()"></div>
+  <div class="panel" role="dialog" aria-modal="true">
+    <div class="grab"></div>
+    <div class="dt-h">
+      <h2>📅 약속 잡기</h2>
+      <button class="dt-x" onclick="closeMeet()" aria-label="닫기">✕</button>
+    </div>
+    <p class="mt-sub" id="mtShop">-</p>
+    <div class="mt-row"><div class="mt-k">날짜</div><select id="mtDate" onchange="meetChanged()"></select></div>
+    <div class="mt-row"><div class="mt-k">시간</div><select id="mtTime" onchange="meetChanged()"></select></div>
+    <div class="mt-row"><div class="mt-k">인원</div><select id="mtNum" onchange="meetChanged()"></select></div>
+    <div class="mt-preview" id="mtPreview"></div>
+    <div class="mt-acts">
+      <button class="act meet wide" onclick="shareMeet('kakao')">💬 카카오톡으로 보내기</button>
+      <button class="act ghost wide" onclick="shareMeet('carrot')">🥕 당근 채팅방에 붙여넣기</button>
+    </div>
+    <div class="mt-note">당근은 앱에서 채팅방을 만들 수 없어서, 내용과 링크를 복사해 붙여넣는 방식이오. 받는 사람은 링크를 누르면 이 가게와 약속이 그대로 열립니다.</div>
+  </div>
+</div>
+
+<script src="cuts.js?v=12"></script>
 <script>
 /* 부위 도감 그림·데이터는 cuts.js 로 옮겼습니다 (CutBook) */
 
@@ -1030,9 +1074,9 @@ function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;
 
 function renderList() {
   const arr = filtered();
-  $('cntNum').textContent = fmt(arr.length);
+  $('cntNum').textContent = STATE.noData ? '0' : fmt(arr.length);
   const el = $('list');
-  if (!arr.length) {
+  if (!arr.length || STATE.noData) {
     el.innerHTML = STATE.noData
       ? `<div class="center"><div class="t">${esc(STATE.noDataLabel || '이 지역')} 근처는 아직 준비 중이에요 🥩</div>
          지금은 서울·부산·광주·경기 쪽 고깃집이 들어 있어요. 매일 새벽에 조금씩 늘리고 있습니다.<br>
@@ -1424,6 +1468,8 @@ function openDetail(id) {
   $('detail').classList.add('show');
   renderList(); renderMap();
   try { history.replaceState(null, '', '#' + encodeURIComponent(p[0])); } catch (e) { }
+  showInvite(id);
+
 }
 function prettyPhone(s) {
   s = String(s).replace(/[^0-9]/g, '');
@@ -1477,6 +1523,129 @@ function ensureKakaoShare() {
   });
   return shareSdk;
 }
+
+/* ── 📅 약속 잡기 · 공유 (카톡 피드 / 당근 붙여넣기) ─────────────────
+   약속: 12월 20일(토) 저녁 7시 · 몽환 · 4명
+   링크: ?place=<가게ID>&d=YYYY-MM-DD&t=HH:MM&p=4  → 받는 사람이 열면 그 가게 + 약속이 뜬다 */
+const INVITE = { d: '', t: '', p: 0, fromUrl: false };
+const WKD = ['일', '월', '화', '수', '목', '금', '토'];
+const MEET_NUM_KEY = 'gogi_meet_num';
+
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayStr() { return ymd(new Date()); }
+
+function meetDateText(ds) {
+  const d = new Date(ds + 'T00:00:00');
+  const base = (d.getMonth() + 1) + '월 ' + d.getDate() + '일(' + WKD[d.getDay()] + ')';
+  const t0 = todayStr();
+  const tom = new Date(); tom.setDate(tom.getDate() + 1);
+  if (ds === t0) return '오늘 ' + base;
+  if (ds === ymd(tom)) return '내일 ' + base;
+  return base;
+}
+function meetTimeText(ts) {
+  const [H, M] = ts.split(':').map(Number);
+  let part = '오전';
+  if (H >= 12 && H < 17) part = '낮';
+  else if (H >= 17 && H < 21) part = '저녁';
+  else if (H >= 21) part = '밤';
+  const h12 = H % 12 === 0 ? 12 : H % 12;
+  return part + ' ' + h12 + '시' + (M ? ' ' + M + '분' : '');
+}
+function meetLine(shopName) {
+  return meetDateText(INVITE.d) + ' ' + meetTimeText(INVITE.t) + ' · ' + shopName + ' · ' + INVITE.p + '명';
+}
+function meetUrl(id) {
+  const p = placeById(id);
+  const ll = p ? '&ll=' + p[1].toFixed(5) + ',' + p[2].toFixed(5) + '&n=' + encodeURIComponent(p[0]) : '';
+  return location.origin + location.pathname + '?place=' + encodeURIComponent(id)
+    + '&d=' + INVITE.d + '&t=' + encodeURIComponent(INVITE.t) + '&p=' + INVITE.p + ll;
+}
+
+function fillMeetSelects() {
+  const pd = $('mtDate'), pt = $('mtTime'), pn = $('mtNum');
+  const today = new Date();
+  if (!pd.options.length) {
+    let h = '';
+    for (let i = 0; i < 28; i++) {
+      const d = new Date(today.getTime() + i * 86400000);
+      h += '<option value="' + ymd(d) + '">' + meetDateText(ymd(d)) + '</option>';
+    }
+    pd.innerHTML = h;
+    let ht = '';
+    for (let m = 11 * 60; m <= 23 * 60; m += 30) ht += '<option value="' + pad2(Math.floor(m / 60)) + ':' + pad2(m % 60) + '">' + meetTimeText(pad2(Math.floor(m / 60)) + ':' + pad2(m % 60)) + '</option>';
+    pt.innerHTML = ht;
+    let hn = '';
+    for (let n = 1; n <= 12; n++) hn += '<option value="' + n + '">' + n + '명</option>';
+    pn.innerHTML = hn;
+  }
+  if (!INVITE.d) INVITE.d = todayStr();
+  if (!INVITE.t) INVITE.t = '19:00';
+  if (!INVITE.p) INVITE.p = parseInt(localStorage.getItem(MEET_NUM_KEY) || '4', 10) || 4;
+  pd.value = INVITE.d; pt.value = INVITE.t; pn.value = String(INVITE.p);
+}
+function openMeet() {
+  const p = placeById(STATE.sel); if (!p) return;
+  INVITE.fromUrl = false;
+  fillMeetSelects();
+  $('mtShop').textContent = p[0] + (p[8] ? ' · ' + p[8] : '');
+  meetChanged();
+  $('meet').classList.add('show');
+}
+function closeMeet() { $('meet').classList.remove('show'); }
+function meetChanged() {
+  INVITE.d = $('mtDate').value; INVITE.t = $('mtTime').value; INVITE.p = parseInt($('mtNum').value, 10) || 4;
+  try { localStorage.setItem(MEET_NUM_KEY, String(INVITE.p)); } catch (e) { }
+  const p = placeById(STATE.sel);
+  $('mtPreview').innerHTML = '<span class="t">약속 카드</span>' + esc(meetLine(p ? p[0] : ''));
+}
+async function shareMeet(kind) {
+  const p = placeById(STATE.sel); if (!p) return;
+  const line = meetLine(p[0]);
+  const url = meetUrl(p[10]);
+  const desc = line + '\n' + (p[8] || '') + (p[4] ? '\n⭐ ' + p[4].toFixed(2) + ' (리뷰 ' + fmt(p[5]) + ')' : '');
+  if (kind === 'carrot') {
+    const txt = '📅 약속\n' + line + '\n' + (p[8] ? p[8] + '\n' : '') + '👉 ' + url;
+    try { await navigator.clipboard.writeText(txt); toast('복사했소 · 당근 채팅방에 붙여넣으세요'); }
+    catch (e) { toast('길게 눌러 복사해 주세요: ' + url); }
+    closeMeet();
+    return;
+  }
+  const ok = await ensureKakaoShare();
+  if (ok) {
+    try {
+      window.Kakao.Share.sendDefault({
+        objectType: 'feed',
+        content: {
+          title: '📅 ' + line,
+          description: (p[8] || '') + (p[4] ? ' · ⭐ ' + p[4].toFixed(2) : ''),
+          imageUrl: location.origin + location.pathname.replace(/[^/]*$/, '') + 'icon-512.png',
+          link: { mobileWebUrl: url, webUrl: url }
+        },
+        buttons: [{ title: '약속 확인하기', link: { mobileWebUrl: url, webUrl: url } }]
+      });
+      toast('카카오톡으로 보냈소');
+      closeMeet();
+      return;
+    } catch (e) { }
+  }
+  if (navigator.share) {
+    try { await navigator.share({ title: '📅 ' + line, text: desc, url }); closeMeet(); return; } catch (e) { }
+  }
+  try { await navigator.clipboard.writeText('📅 약속\n' + desc + '\n👉 ' + url); toast('링크를 복사했소 · 카톡에 붙여넣으세요'); closeMeet(); }
+  catch (e) { toast(url); }
+}
+
+/* 받은 약속 — 상세 시트 위에 표시 */
+function showInvite(id) {
+  if (!INVITE.fromUrl) return;
+  const el = $('dMeetNote'); if (!el) return;
+  const p = placeById(id); if (!p) return;
+  el.style.display = 'block';
+  el.innerHTML = '📅 <b>' + esc(meetLine(p[0])) + '</b> 약속으로 왔소<br><span style="font-weight:800;color:#8a4a12">전화로 자리 확인하고 가면 더 좋소</span>';
+}
+
 async function sharePlace() {
   const p = placeById(STATE.sel); if (!p) return;
   const url = location.origin + location.pathname + (p[10] ? '?shop=' + p[10] : '');
@@ -1614,9 +1783,23 @@ async function boot() {
   renderAll();
   setTimeout(requestLocationOnBoot, 900);   // 허용하면 바로 내 주변으로
   // 샵 딥링크 (?shop=id)
-  const m = location.search.match(/[?&]shop=([^&]+)/);
+  const qs = new URLSearchParams(location.search || '');
+  const dId = qs.get('place') || qs.get('shop');
+  if (dId) {
+    if (qs.get('d')) INVITE.d = qs.get('d');
+    if (qs.get('t')) INVITE.t = qs.get('t');
+    if (qs.get('p')) INVITE.p = parseInt(qs.get('p'), 10) || 4;
+    INVITE.fromUrl = !!(qs.get('d') || qs.get('t'));
+  }
+  const m = dId ? [0, dId] : null;
   if (m) {
     const id = decodeURIComponent(m[1]);
+    const ll = (qs.get('ll') || '').split(',').map(Number);   // 공유 링크가 가게 좌표를 들고 온다
+    if (ll.length === 2 && isFinite(ll[0]) && isFinite(ll[1])) {
+      STATE.center = { lat: ll[0], lng: ll[1] };
+      resetDists();
+      setMapCenter(ll[0], ll[1], 4);
+    }
     await ensureTilesAround(STATE.center.lat, STATE.center.lng, 2);
     const p = placeById(id);
     if (p) { setMapCenter(p[1], p[2], 4); STATE.center = { lat: p[1], lng: p[2] }; ensureTilesAround(p[1], p[2]).then(() => { renderAll(); openDetail(id); }); }
