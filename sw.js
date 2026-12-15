@@ -1,5 +1,5 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v14'; // v14: 12-16 새벽 보강 데이터(31,968곳)
+const SHELL = 'gogieopso-shell-v15'; // v15: 도보 안내·음성 안내·티맵 길안내·검색 개선
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
   './', './index.html', './cuts.js', './pkl-auth.js', './pkl-rate.js', './manifest.json',
