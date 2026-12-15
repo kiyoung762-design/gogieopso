@@ -965,7 +965,7 @@ function renderQuick(raw) {
     return;
   }
   box.innerHTML = `<div class="qh"><span>가게 이름 '${esc(q)}' ${fmt(m.length)}곳</span>`
-    + `<span>${REGION_RE.test(q) ? '동네로 보려면 Enter' : '눌러서 바로 이동'}</span></div>`
+    + `<span>${(REGION_RE.test(q) && m.length > 1) ? '동네로 보려면 Enter' : '눌러서 바로 이동'}</span></div>`
     + m.slice(0, 40).map(r => `<button class="qr" onclick="gotoPlace('${r.id}')">`
         + `<b>${esc(r.name)}</b><span class="d">${distLabel(r.d)}</span></button>`).join('');
   box.classList.add('show');
@@ -994,6 +994,8 @@ async function onSearchSubmit(raw) {
   if (!QIDX.rows) await loadSearchIndex();
   const m = quickMatches(q);
   if (m.length === 1) { hideQuick(); gotoPlace(m[0].id); return; }
+  // '수완지구'처럼 동네 이름이면 Enter는 동네로 간다 (패널에도 그렇게 적어 둔다)
+  if (REGION_RE.test(q)) { hideQuick(); searchRegion(q); return; }
   if (m.length > 1) {
     STATE.q = ''; renderAll(); renderQuick(q);
     toast(`'${q}' 가게 ${fmt(m.length)}곳 — 목록에서 고르세요`);
