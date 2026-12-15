@@ -1,5 +1,5 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v12'; // v12: 구글플레이 평점 팝업(pkl-rate.js) 추가
+const SHELL = 'gogieopso-shell-v13'; // v13: 평점 팝업 — 띄운 것도 기록(하루 1회·모두 2회)
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
   './', './index.html', './cuts.js', './pkl-auth.js', './pkl-rate.js', './manifest.json',
