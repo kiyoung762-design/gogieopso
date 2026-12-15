@@ -1,8 +1,8 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v11'; // v11: 12-15 데이터 갱신(29,097곳)
+const SHELL = 'gogieopso-shell-v12'; // v12: 구글플레이 평점 팝업(pkl-rate.js) 추가
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
-  './', './index.html', './cuts.js', './pkl-auth.js', './manifest.json',
+  './', './index.html', './cuts.js', './pkl-auth.js', './pkl-rate.js', './manifest.json',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'
 ];
 
