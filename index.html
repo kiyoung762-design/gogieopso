@@ -1720,11 +1720,18 @@ function voiceGender(v) {
   return 'unknown';
 }
 
-// 목소리 점수 — 한국어 목소리만 대상으로, 차분한 여성 목소리일수록 높다 (음수면 제외)
+// 후보에서 아예 빼는 목소리 — 한국어가 아니거나, 기계음으로 유명한 것
+function voiceExcluded(v) {
+  if (!v) return true;
+  const lang = String(v.lang || '').replace('_', '-').toLowerCase();
+  if (!/^ko(-|$)/.test(lang)) return true;
+  return /espeak|pico|robot|기계/.test(voiceName(v));
+}
+// 목소리 점수 — 차분한 여성 목소리일수록 높다. 남성 목소리는 점수만 낮춰 뒤로 보내고
+// 목록에서는 빼지 않는다(여성 목소리가 하나도 없는 기기에서도 안내는 나가야 하니까).
 function voiceScore(v) {
   if (!v) return -1;
   const lang = String(v.lang || '').replace('_', '-').toLowerCase();
-  if (!/^ko(-|$)/.test(lang)) return -1;
   const nm = voiceName(v);
   let s = 20;
   if (/google/.test(nm)) s += 60;                                        // 안드로이드 크롬 'Google 한국어'(여성 음색)
@@ -1733,8 +1740,7 @@ function voiceScore(v) {
   if (/female|woman|여성|여자/.test(nm)) s += 40;
   if (/samsung|삼성/.test(nm)) s += 12;                                   // 갤럭시 기본 TTS(여성 음색)는 살짝만
   if (/natural|neural|premium|enhanced|wavenet|studio|hd/.test(nm)) s += 30;
-  if (/espeak|pico|robot|기계/.test(nm)) s -= 40;
-  if (voiceGender(v) === 'male') s -= 55;                                 // 남성 목소리는 뒤로 (지우지는 않는다)
+  if (voiceGender(v) === 'male') s -= 45;
   if (lang === 'ko-kr') s += 6;
   if (!v.localService) s += 2;
   return s;
@@ -1743,7 +1749,7 @@ function koreanVoices() {
   try {
     return (window.speechSynthesis.getVoices() || [])
       .map((v, i) => ({ v, i, s: voiceScore(v) }))
-      .filter(x => x.s >= 0)
+      .filter(x => !voiceExcluded(x.v))
       .sort((a, b) => (b.s - a.s) || (a.i - b.i))
       .map(x => x.v);
   } catch (e) { return []; }
