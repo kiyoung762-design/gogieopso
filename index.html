@@ -2010,7 +2010,8 @@ function paintWalkBlock(p, opts) {
           : st.code === 'break' ? `지금은 브레이크타임이오${tail ? ' · ' + tail : ''}`
             : st.code === 'unk' ? '영업시간 정보가 없소 · 가시기 전에 한번 확인해 보세요'
               : `지금은 문을 닫았소${tail ? ' · ' + tail : ''}`));
-  $('dWalkNote').textContent = (w && fromCenter ? '지도에서 보시는 자리 기준 · ' : '') + statusNote;
+  const fromNote = w && fromCenter ? (opts.nearest ? '안내를 시작한 자리 기준 · ' : '지도에서 보시는 자리 기준 · ') : '';
+  $('dWalkNote').textContent = fromNote + statusNote;
   if ($('dLocBtn')) $('dLocBtn').style.display = fromCenter ? '' : 'none';
 
   paintWalkTts(false);
