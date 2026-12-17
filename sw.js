@@ -1,5 +1,5 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v17'; // v17: 12-17 새벽 데이터 보강(32,951곳) — 전국 양고기 단계 완료
+const SHELL = 'gogieopso-shell-v18'; // v18: 12-18 새벽 2차 정밀 수집(35,766곳) — 서울·부산·대구 등 갈비·막창·정육식당 격자
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
   './', './index.html', './cuts.js', './pkl-auth.js', './pkl-rate.js', './manifest.json',
