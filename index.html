@@ -59,6 +59,11 @@
   .tab{flex:1;text-align:center;padding:9px 0;border-radius:12px;font-size:13.5px;font-weight:900;
     color:#cbb8a8;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07)}
   .tab.on{background:linear-gradient(180deg,#ff8534,#ff6a1a);color:#fff;border-color:#ff8b45;box-shadow:0 4px 14px rgba(255,106,26,.35)}
+  /* 👀 오늘 방문자 수 — 무료 경량 카운터 */
+  .today{flex:0 0 auto;align-self:center;display:inline-flex;align-items:center;gap:3px;padding:5px 9px;border-radius:999px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#ffd9bd;font-size:10.5px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+  .today[hidden]{display:none}
+  .today b{color:#ffb27a;font-size:11.5px;font-weight:900}
 
   /* ── 지도 탭 ── */
   main{display:block}
@@ -496,6 +501,7 @@
   <div class="tabs wrap">
     <button class="tab on" id="tabMap" onclick="setTab('map')">🗺️ 지도</button>
     <button class="tab" id="tabCuts" onclick="setTab('cuts')">🥩 부위 도감</button>
+    <span class="today" id="todayVisitors" hidden aria-live="polite" title="오늘 이 앱을 찾은 방문자 수">👀 오늘 방문자 <b id="todayCount">0</b>명</span>
   </div>
 </header>
 
@@ -2597,5 +2603,64 @@ boot();
 
   <!-- 구글플레이 평점 팝업 — 출시 때 채울 패키지명은 pkl-rate.js 맨 위 PLAY_PACKAGE 한 줄 -->
   <script src="pkl-rate.js?v=2"></script>
+
+  <!-- 👀 오늘 방문자 수 — 무료 경량 카운터(하루 1회 +1, 이후 조회). 실패해도 앱은 그대로 동작 -->
+  <script>
+  (function () {
+    var VISIT_API = 'https://abacus.jasoncameron.dev';
+    var VISIT_NS = 'gogieopso-app';
+    var VISIT_KEY = 'gogieopso-daily-';
+    var VISIT_SAVED = 'gogieopso_visit_';
+    function dayKey() {
+      try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      } catch (e) {
+        var d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+    }
+    async function initTodayVisitors() {
+      var pill = document.getElementById('todayVisitors'), num = document.getElementById('todayCount');
+      if (!pill || !num) return;
+      try {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        var day = dayKey();
+        var key = VISIT_KEY + day, seenKey = VISIT_SAVED + day, seen = false;
+        try { seen = localStorage.getItem(seenKey) === '1'; } catch (e) {}
+        if (!seen) { try { seen = sessionStorage.getItem(seenKey) === '1'; } catch (e) {} }
+        var ctl = null, timer = null;
+        try {
+          if (typeof AbortController !== 'undefined') {
+            ctl = new AbortController();
+            timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 4500);
+          }
+        } catch (e) {}
+        var r;
+        try {
+          r = await fetch(VISIT_API + '/' + (seen ? 'get' : 'hit') + '/' + VISIT_NS + '/' + encodeURIComponent(key),
+            { method: 'GET', cache: 'no-store', keepalive: true, signal: ctl ? ctl.signal : undefined });
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+        if (!r || !r.ok) return;
+        var d = await r.json();
+        var n = Number(d && (d.value !== undefined ? d.value : d.count));
+        if (!isFinite(n) || n < 0) return;
+        num.textContent = n.toLocaleString('ko-KR');
+        pill.hidden = false;
+        if (!seen) {
+          try { localStorage.setItem(seenKey, '1'); } catch (e) {}
+          try { sessionStorage.setItem(seenKey, '1'); } catch (e) {}
+        }
+      } catch (e) { /* 오프라인·차단·실패 시에는 조용히 표시하지 않음 */ }
+    }
+    function schedule() {
+      var run = function () { setTimeout(initTodayVisitors, 3000); };
+      if (document.readyState === 'complete') run();
+      else window.addEventListener('load', run, { once: true });
+    }
+    schedule();
+  })();
+  </script>
 </body>
 </html>
