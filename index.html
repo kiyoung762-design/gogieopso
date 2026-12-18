@@ -1628,7 +1628,10 @@ function openDetail(id) {
   $('phoneCall').style.display = p[9] ? '' : 'none';
   $('phoneRow').querySelector('.copy').style.display = p[9] ? '' : 'none';
 
-  $('dNaverLink').href = p[10] ? 'https://m.place.naver.com/restaurant/' + p[10] + '/home' : '#';
+  const nid = String(p[10] || '');
+  const isNaverId = /^\d+$/.test(nid);
+  $('dNaverLink').href = isNaverId ? 'https://m.place.naver.com/restaurant/' + nid + '/home' : '#';
+  $('dNaverLink').style.display = isNaverId ? '' : 'none';
   const cutSec = window.CUT_LINK ? CUT_LINK(p[3], p[0]) : '';
   const cl = $('dCutLink');
   if (cutSec) {
@@ -1638,7 +1641,9 @@ function openDetail(id) {
     cl.onclick = () => { closeDetail(); setTab('cuts'); setTimeout(() => { if (window.CutBook && CutBook.open(cutSec)) return; const el = $('sec-' + cutSec); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 90); };
   } else cl.style.display = 'none';
 
-  $('dSrc').innerHTML = `평점·리뷰·메뉴 가격: 네이버 플레이스 공개 정보 · 영업시간·전화: 카카오맵 장소 정보`
+  $('dSrc').innerHTML = (isNaverId
+    ? `평점·리뷰·메뉴 가격: 네이버 플레이스 공개 정보 · 영업시간·전화: 카카오맵 장소 정보`
+    : `가게 정보·영업시간·전화: 카카오맵 장소 정보 (평점·메뉴는 아직 없소)`)
     + (p[13] ? ' · 🏅 백년가게: 중소벤처기업부·소상공인시장진흥공단' : '');
   paintFav(id);
   // 🚶 도보 안내 — '가까운 데' 안내에서 넘어온 문맥이 있으면 그대로 쓰고, 없으면 지금 자리 기준

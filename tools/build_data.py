@@ -198,6 +198,44 @@ def match_baeknyeon(places, baek):
 
 def main():
     places = load_jsonl(os.path.join(TMP, 'places_list.jsonl'))
+    # 카카오 로컬 보조 수집(2026-12-19 — 네이버 목록 429 차단 중) — 이미 수록한 가게와 겹치지 않는 새 고깃집만 더한다
+    kakao_f = os.path.join(TMP, 'places_kakao.jsonl')
+    if os.path.exists(kakao_f):
+        extras = load_jsonl(kakao_f)
+
+        def hav(lat1, lng1, lat2, lng2):
+            R = 6371000
+            p1, p2 = math.radians(lat1), math.radians(lat2)
+            dp = p2 - p1
+            dl = math.radians(lng2 - lng1)
+            a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+            return 2 * R * math.asin(math.sqrt(a))
+
+        def dg(s):
+            return re.sub(r'\D', '', s or '')
+        naver = list(places.values())
+        added = 0
+        for pid, p in extras.items():
+            if pid in places:
+                continue
+            nm = norm(p.get('name'))
+            ph = dg(p.get('phone'))
+            dup = False
+            for q in naver:
+                if abs(q['lat'] - p['lat']) > 0.006 or abs(q['lng'] - p['lng']) > 0.006:
+                    continue
+                if norm(q.get('name')) == nm and hav(p['lat'], p['lng'], q['lat'], q['lng']) <= 150:
+                    dup = True
+                    break
+                qph = dg(q.get('phone'))
+                if len(ph) >= 8 and qph == ph and hav(p['lat'], p['lng'], q['lat'], q['lng']) <= 400:
+                    dup = True
+                    break
+            if dup:
+                continue
+            places[pid] = p
+            added += 1
+        print('카카오 보조 수집 %d곳 중 중복 제외 후 %d곳 추가' % (len(extras), added))
     # 같은 가게가 다른 id로 두 번 들어오는 경우가 있다(수집 경로가 달라서).
     # 이름 + 좌표(약 100m)로 하나만 남기고, 정보가 많은 쪽을 쓴다.
     merged = {}

@@ -1,5 +1,5 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v19'; // v19: 12-19 새벽 영업시간 백로그 1,095곳 소화(19,705곳)
+const SHELL = 'gogieopso-shell-v20'; // v20: 12-19 새벽 카카오 로컬 보조 수집 +4,826곳(40,592곳) · 영업시간 23,619곳
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
   './', './index.html', './cuts.js', './pkl-auth.js', './pkl-rate.js', './manifest.json',
