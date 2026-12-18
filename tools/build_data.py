@@ -198,8 +198,14 @@ def match_baeknyeon(places, baek):
 
 def main():
     places = load_jsonl(os.path.join(TMP, 'places_list.jsonl'))
+    hr = load_jsonl(os.path.join(TMP, 'enrich_hours.jsonl'))
+
+    def hrs_any(rec):
+        return bool(rec and rec.get('hr') and any(rec['hr']))
+
     # 카카오 로컬 보조 수집(2026-12-19 — 네이버 목록 429 차단 중) — 이미 수록한 가게와 겹치지 않는 새 고깃집만 더한다
     kakao_f = os.path.join(TMP, 'places_kakao.jsonl')
+    dup_kakao = {}   # 네이버 쪽을 남기고 뺀 카카오 보조분: naver id → kakao id (영업시간·전화를 넘겨받는다)
     if os.path.exists(kakao_f):
         extras = load_jsonl(kakao_f)
 
@@ -220,25 +226,31 @@ def main():
                 continue
             nm = norm(p.get('name'))
             ph = dg(p.get('phone'))
-            dup = False
+            hit = None
             for q in naver:
                 if abs(q['lat'] - p['lat']) > 0.006 or abs(q['lng'] - p['lng']) > 0.006:
                     continue
                 if norm(q.get('name')) == nm and hav(p['lat'], p['lng'], q['lat'], q['lng']) <= 150:
-                    dup = True
+                    hit = q
                     break
                 qph = dg(q.get('phone'))
                 if len(ph) >= 8 and qph == ph and hav(p['lat'], p['lng'], q['lat'], q['lng']) <= 400:
-                    dup = True
+                    hit = q
                     break
-            if dup:
+            if hit is not None:
+                # 네이버 id 로 다시 들어온 같은 가게 — 카카오 분의 영업시간을 네이버 쪽이 물려받는다
+                prev = dup_kakao.get(hit['id'])
+                if prev is None or (not hrs_any(hr.get(prev)) and hrs_any(hr.get(pid))):
+                    dup_kakao[hit['id']] = pid
                 continue
             places[pid] = p
             added += 1
-        print('카카오 보조 수집 %d곳 중 중복 제외 후 %d곳 추가' % (len(extras), added))
+        print('카카오 보조 수집 %d곳 중 중복 제외 후 %d곳 추가 (겹친 %d곳 영업시간 이어받음)'
+              % (len(extras), added, len(dup_kakao)))
     # 같은 가게가 다른 id로 두 번 들어오는 경우가 있다(수집 경로가 달라서).
     # 이름 + 좌표(약 100m)로 하나만 남기고, 정보가 많은 쪽을 쓴다.
     merged = {}
+    hour_alias = {}
     for pid, p in places.items():
         k = (norm(p['name']), round(p['lat'], 3), round(p['lng'], 3))
         cur = merged.get(k)
@@ -248,13 +260,17 @@ def main():
         a = (bool(cur.get('score')), bool(cur.get('rc')), bool(cur.get('phone')))
         b = (bool(p.get('score')), bool(p.get('rc')), bool(p.get('phone')))
         if sum(b) > sum(a):
+            if not hrs_any(hr.get(pid)) and hrs_any(hr.get(cur['id'])):
+                hour_alias.setdefault(pid, cur['id'])
             merged[k] = p
+        else:
+            if not hrs_any(hr.get(cur['id'])) and hrs_any(hr.get(pid)):
+                hour_alias.setdefault(cur['id'], pid)
     if len(merged) != len(places):
         print('중복 정리 %d → %d곳' % (len(places), len(merged)))
     places = {p['id']: p for p in merged.values()}
     kk = load_jsonl(os.path.join(TMP, 'enrich_kakao.jsonl'))
     nv = load_jsonl(os.path.join(TMP, 'enrich_naver.jsonl'))
-    hr = load_jsonl(os.path.join(TMP, 'enrich_hours.jsonl'))
     baek = load_baeknyeon()
     hits = match_baeknyeon(places, baek)
     print('백년가게 매칭 %d곳' % len(hits))
@@ -266,6 +282,12 @@ def main():
         n = nv.get(pid) or {}
         k = kk.get(pid) or {}
         h = hr.get(pid) or {}
+        kdup = dup_kakao.get(pid)
+        kd = (kk.get(kdup) or {}) if kdup else {}
+        if not hrs_any(h) and kdup and hrs_any(hr.get(kdup)):
+            h = hr.get(kdup)
+        if not hrs_any(h) and pid in hour_alias:
+            h = hr.get(hour_alias[pid]) or h
         score = n.get('score') if n.get('score') is not None else p.get('score')
         try:
             score = round(float(score), 2) if score is not None else None
@@ -288,7 +310,7 @@ def main():
             pr[0],
             pr[1],
             (n.get('roadAddr') or p.get('full') or p.get('road') or ''),
-            (p.get('phone') or k.get('phone') or n.get('phone') or ''),
+            (p.get('phone') or k.get('phone') or n.get('phone') or kd.get('phone') or ''),
             pid,
             n.get('bk') or '',
             h.get('hr') if any(h.get('hr') or []) else None,

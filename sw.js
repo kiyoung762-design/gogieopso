@@ -1,5 +1,5 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v20'; // v20: 12-19 새벽 카카오 로컬 보조 수집 +4,826곳(40,592곳) · 영업시간 23,619곳
+const SHELL = 'gogieopso-shell-v21'; // v21: 12-19 05시 네이버 2차 정밀 973셀 완료 — 신규 네이버 +2,826 중 겹침 정리 후 42,142곳 · 평점 13,516 · 영업시간 23,785
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
   './', './index.html', './cuts.js', './pkl-auth.js', './pkl-rate.js', './manifest.json',
