@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>고기없소 — 내 주변 고깃집, 네이버 평점과 소주·맥주 가격까지</title>
-<meta name="description" content="내 주변 고깃집을 지도에서 찾고, 네이버 평점과 소주·맥주 가격, 지금 영업 중인지까지 한눈에. 고기없소." />
+<title>고기없소 — 내 주변 고깃집, 네이버 평점과 삼겹·맥주 가격까지</title>
+<meta name="description" content="내 주변 고깃집을 지도에서 찾고, 네이버 평점과 삼겹·맥주 가격, 지금 영업 중인지까지 한눈에. 고기없소." />
 <meta name="theme-color" content="#1a1512" />
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -475,7 +475,7 @@
 <div id="splash">
   <img src="icon-192.png" alt="고기없소" />
   <div class="s-name">고기없소</div>
-  <div class="s-tag">내 주변 고깃집 · 평점 · 소주값</div>
+  <div class="s-tag">내 주변 고깃집 · 평점 · 삼겹값</div>
 </div>
 
 <div id="inAppBar">
@@ -538,7 +538,6 @@
         <div class="sorts">
           <button class="sort on" data-sort="dist" onclick="setSort('dist')">거리순</button>
           <button class="sort" data-sort="score" onclick="setSort('score')">평점순</button>
-          <button class="sort" data-sort="soju" onclick="setSort('soju')">🍺 소주값</button>
           <button class="sort" data-sort="sam" onclick="setSort('sam')">🥩 삼겹값</button>
         </div>
       </div>
@@ -580,7 +579,7 @@
       <p class="note" id="installNote" hidden></p>
     </div>
     <footer>
-      <b>고기없소</b> · 내 주변 고깃집을 지도에서 찾고, 평점과 소주·맥주 가격을 함께 보여 줍니다.<br />
+      <b>고기없소</b> · 내 주변 고깃집을 지도에서 찾고, 평점과 삼겹·맥주 가격을 함께 보여 줍니다.<br />
       평점·리뷰 수·메뉴 가격: <b>네이버 플레이스</b> 공개 정보(표시만 하며 원문은 가게별 링크로 연결) · 장소·전화번호·영업시간: <b>카카오맵</b> 장소 정보 ·
       🏅 백년가게: 중소벤처기업부·소상공인시장진흥공단 공개 목록(2026-08-20 기준)<br />
       가격과 영업시간은 바뀔 수 있으니 방문 전에 한 번 더 확인하세요.
@@ -671,7 +670,7 @@
   </div>
 </div>
 
-<script src="cuts.js?v=14"></script>
+<script src="cuts.js?v=15"></script>
 <script src="pkl-auth.js"></script>
 <script>
 /* 부위 도감 그림·데이터는 cuts.js 로 옮겼습니다 (CutBook) */
@@ -692,7 +691,7 @@ window.CUT_LINK = function (badge, name) {
    고기없소 — 정적 앱
    · 지도: 카카오맵 JS SDK(급똥과 같은 키) → 실패하면 Leaflet/OSM으로 내려간다
    · 데이터: data/t/*.json 격자 타일 (0.05도)
-   · 타일 레코드: [이름, lat, lng, 카테고리, 별점, 리뷰수, 소주가, 맥주가, 주소, 전화, 네이버ID, 예약URL, 요일별영업시간, 백년가게]
+   · 타일 레코드: [이름, lat, lng, 카테고리, 별점, 리뷰수, -, 맥주가, 주소, 전화, 네이버ID, 예약URL, 요일별영업시간, 백년가게, 삼겹가]
    ======================================================================= */
 const KAKAO_JS_KEY = '560058eeac56bf51018986bbd66d431c';
 const GRID = 0.05;
@@ -1220,7 +1219,6 @@ function filtered() {
   arr = arr.map(p => Object.assign(p, { _d: p._d != null ? p._d : distM(c.lat, c.lng, p[1], p[2]) }));
   if (STATE.sort === 'score') arr.sort((a, b) => (b[4] || 0) - (a[4] || 0) || (b[5] || 0) - (a[5] || 0));
   else if (STATE.sort === 'review') arr.sort((a, b) => (b[5] || 0) - (a[5] || 0));
-  else if (STATE.sort === 'soju') arr.sort((a, b) => (a[6] || 9e9) - (b[6] || 9e9) || a._d - b._d);
   else if (STATE.sort === 'sam') arr.sort((a, b) => (a[14] || 9e9) - (b[14] || 9e9) || a._d - b._d);
   else arr.sort((a, b) => a._d - b._d);
   return arr;
@@ -1230,8 +1228,8 @@ function renderAll() { renderList(); renderMap(); }
 function cardHTML(p) {
   const st = statusOf(p[12]);
   const scoreTxt = p[4] ? p[4].toFixed(2) : '';
-  const price = (p[6] || p[14])
-    ? `${p[6] ? `<span class="price-chip">🍺 소주 ${fmt(p[6])}</span>` : ''}${p[14] ? `<span class="price-chip">🥩 삼겹 ${fmt(p[14])}</span>` : ''}`
+  const price = p[14]
+    ? `<span class="price-chip">🥩 삼겹 ${fmt(p[14])}</span>`
     : (p[7] ? `<span class="price-chip">🍻 맥주 ${fmt(p[7])}</span>` : `<span class="price-chip none">메뉴 정보 없음</span>`);
   return `<button class="card${STATE.sel === p[10] ? ' sel' : ''}" onclick="openDetail('${p[10]}')">
     <div class="r1"><div class="nm">${esc(p[0])}</div><div class="dist">${distLabel(p._d)}</div></div>
@@ -1457,7 +1455,6 @@ function selectPlace(id) {
 function showMiniCard(p) {
   const st = statusOf(p[12]);
   const prices = [];
-  if (p[6]) prices.push(`<span class="price-chip">🍺 소주 ${fmt(p[6])}</span>`);
   if (p[14]) prices.push(`<span class="price-chip">🥩 삼겹 ${fmt(p[14])}</span>`);
   if (!prices.length && p[7]) prices.push(`<span class="price-chip">🍻 맥주 ${fmt(p[7])}</span>`);
   const mc = $('miniCard');
@@ -1587,8 +1584,8 @@ function openDetail(id) {
   dOpen.className = 'dt-open ' + (st.color === 'on' ? 'on' : (st.code === 'unk' ? 'unk' : 'off'));
   dOpen.textContent = (st.code === 'open' ? '🟢 ' : st.code === 'unk' ? '🕒 ' : '⚪ ') + st.label;
 
-  $('dPrices').innerHTML = (p[6] || p[7] || p[14])
-    ? `${p[6] ? `<span class="price-chip">🍺 소주 ${fmt(p[6])}원</span>` : ''}${p[7] ? `<span class="price-chip">🍻 맥주 ${fmt(p[7])}원</span>` : ''}${p[14] ? `<span class="price-chip">🥩 삼겹 1인분 ${fmt(p[14])}원</span>` : ''}`
+  $('dPrices').innerHTML = (p[7] || p[14])
+    ? `${p[7] ? `<span class="price-chip">🍻 맥주 ${fmt(p[7])}원</span>` : ''}${p[14] ? `<span class="price-chip">🥩 삼겹 1인분 ${fmt(p[14])}원</span>` : ''}`
     : '<span class="price-chip none">🍺 메뉴 정보 없음 — 네이버 플레이스에서 확인</span>';
 
   $('dAddr').textContent = p[8] || '주소 정보 없음';
@@ -2336,7 +2333,7 @@ function showInvite(id) {
 async function sharePlace() {
   const p = placeById(STATE.sel); if (!p) return;
   const url = location.origin + location.pathname + (p[10] ? '?shop=' + p[10] : '');
-  const priceLine = [p[6] ? '🍺 소주 ' + fmt(p[6]) + '원' : '', p[7] ? '맥주 ' + fmt(p[7]) + '원' : '', p[14] ? '🥩 삼겹 1인분 ' + fmt(p[14]) + '원' : ''].filter(Boolean).join(' · ');
+  const priceLine = [p[7] ? '맥주 ' + fmt(p[7]) + '원' : '', p[14] ? '🥩 삼겹 1인분 ' + fmt(p[14]) + '원' : ''].filter(Boolean).join(' · ');
   const st = statusOf(p[12]);
   const desc = [p[4] ? '⭐ ' + p[4].toFixed(2) + ' (리뷰 ' + fmt(p[5]) + ')' : '평점 정보 없음', priceLine, st.label].filter(Boolean).join(' · ')
     + '\n📲 아이폰은 사파리로 열어 설치하세요';
@@ -2602,7 +2599,7 @@ boot();
 </script>
 
   <!-- 구글플레이 평점 팝업 — 출시 때 채울 패키지명은 pkl-rate.js 맨 위 PLAY_PACKAGE 한 줄 -->
-  <script src="pkl-rate.js?v=2"></script>
+  <script src="pkl-rate.js?v=3"></script>
 
   <!-- 👀 오늘 방문자 수 — 무료 경량 카운터(하루 1회 +1, 이후 조회). 실패해도 앱은 그대로 동작 -->
   <script>
