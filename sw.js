@@ -1,5 +1,5 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v24'; // v24: 상세 가격 옆 '네이버 메뉴 기준 · 2026-12-19' 표기 · v23: 소주값 정렬·뱃지·문구 제거 · v22: 헤더 탭 줄에 👀 오늘 방문자 수 추가
+const SHELL = 'gogieopso-shell-v25'; // v25: 새벽 보강(영업시간·전화·예약·가격) + '네이버 메뉴 기준 · 2026-12-20' · v24: 가격 출처 표기 · v23: 소주값 제거
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
   './', './index.html', './cuts.js', './pkl-auth.js', './pkl-rate.js', './manifest.json',
