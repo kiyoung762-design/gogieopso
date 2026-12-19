@@ -227,6 +227,8 @@
   .dt-prices{display:flex;gap:7px;padding:12px 18px 0;flex-wrap:wrap}
   .dt-prices .price-chip{font-size:15px;padding:9px 13px;border-radius:12px}
   .dt-prices .price-chip.none{font-size:12.5px;padding:9px 12px}
+  .dt-price-src{padding:6px 18px 0;font-size:11px;font-weight:700;color:#9a8b7e;letter-spacing:-.1px}
+  .dt-price-src b{font-weight:900;color:#7a6a5c}
   .dt-row{padding:12px 18px 0;font-size:13px;color:var(--ink2);line-height:1.5;display:flex;gap:8px}
   .dt-row .k{flex:0 0 auto;font-weight:900;color:#9a8b7e;font-size:12px;padding-top:2px}
   .dt-row .v{flex:1;font-weight:700}
@@ -620,6 +622,7 @@
       </div>
     </div>
     <div class="dt-prices" id="dPrices"></div>
+    <div class="dt-price-src" id="dPriceSrc" hidden></div>
     <div class="dt-row" id="dAddrRow"><div class="k">주소</div><div class="v" id="dAddr">-</div></div>
     <details class="dt-week" id="dWeek"><summary>🕒 요일별 영업시간 보기</summary><div class="wk" id="dWeekBody"></div></details>
     <div class="dt-meet" id="dMeetNote" style="display:none"></div>
@@ -694,6 +697,9 @@ window.CUT_LINK = function (badge, name) {
    · 타일 레코드: [이름, lat, lng, 카테고리, 별점, 리뷰수, -, 맥주가, 주소, 전화, 네이버ID, 예약URL, 요일별영업시간, 백년가게, 삼겹가]
    ======================================================================= */
 const KAKAO_JS_KEY = '560058eeac56bf51018986bbd66d431c';
+/* 메뉴 가격 출처 표기 — 가게별 가격 수정일 필드는 데이터에 없어, 앱에 저장된 최신 빌드·수집 기준일(2026-12-19 05시)을 쓴다 */
+const PRICE_BASIS = '네이버 메뉴 기준';
+const PRICE_BASIS_DATE = '2026-12-19';
 const GRID = 0.05;
 const STATE = {
   places: [], loadedKeys: new Set(), center: { lat: 35.1547, lng: 126.8530 },
@@ -1584,9 +1590,12 @@ function openDetail(id) {
   dOpen.className = 'dt-open ' + (st.color === 'on' ? 'on' : (st.code === 'unk' ? 'unk' : 'off'));
   dOpen.textContent = (st.code === 'open' ? '🟢 ' : st.code === 'unk' ? '🕒 ' : '⚪ ') + st.label;
 
-  $('dPrices').innerHTML = (p[7] || p[14])
+  const hasPrice = !!(p[7] || p[14]);
+  $('dPrices').innerHTML = hasPrice
     ? `${p[7] ? `<span class="price-chip">🍻 맥주 ${fmt(p[7])}원</span>` : ''}${p[14] ? `<span class="price-chip">🥩 삼겹 1인분 ${fmt(p[14])}원</span>` : ''}`
     : '<span class="price-chip none">🍺 메뉴 정보 없음 — 네이버 플레이스에서 확인</span>';
+  $('dPriceSrc').hidden = !hasPrice;
+  $('dPriceSrc').innerHTML = hasPrice ? `${PRICE_BASIS}${PRICE_BASIS_DATE ? ' · <b>' + PRICE_BASIS_DATE + '</b>' : ''}` : '';
 
   $('dAddr').textContent = p[8] || '주소 정보 없음';
 
