@@ -1,5 +1,5 @@
 /* 고기없소 서비스워커 — 앱 껍데기는 캐시, 가게 타일은 최신 우선 */
-const SHELL = 'gogieopso-shell-v25'; // v25: 새벽 보강(영업시간·전화·예약·가격) + '네이버 메뉴 기준 · 2026-12-20' · v24: 가격 출처 표기 · v23: 소주값 제거
+const SHELL = 'gogieopso-shell-v26'; // v26: 12-21 새벽 보강(3차 정밀 격자 +1,452곳 · 영업시간·전화·예약·가격) + '네이버 메뉴 기준 · 2026-12-21' · v25: 12-20 보강 · v24: 가격 출처 표기 · v23: 소주값 제거
 const DATA = 'gogieopso-data-v1';
 const SHELL_FILES = [
   './', './index.html', './cuts.js', './pkl-auth.js', './pkl-rate.js', './manifest.json',

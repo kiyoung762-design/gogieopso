@@ -202,3 +202,44 @@ def append_dense():
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(q, f)
     return len(new), len(q)
+
+
+# ── 3차 정밀 수집(2026-12-21 신설) ─────────────────────────────────
+# 1·2차는 삼겹살·곱창·갈비·막창·정육식당만 훑어 한우·육회·숯불구이·대패 가게가 통째로 비었다.
+# 대도시를 다시 2.5km 격자로 훑되 키워드를 바꿔 빠진 층을 줍는다(샘플 셀당 신규 8~26곳).
+AREAS_DENSE3 = [
+    ('서울', 37.44, 37.68, 126.80, 127.18, 2.5, ['한우', '육회', '숯불구이', '대패']),
+    ('부산', 35.06, 35.27, 128.98, 129.22, 2.5, ['한우', '육회', '숯불구이', '대패']),
+    ('대구', 35.78, 35.93, 128.54, 128.69, 2.5, ['한우', '육회', '숯불구이', '대패']),
+    ('인천', 37.40, 37.56, 126.62, 126.77, 2.5, ['한우', '육회', '숯불구이', '대패']),
+    ('대전', 36.29, 36.44, 127.34, 127.47, 2.5, ['한우', '육회', '숯불구이', '대패']),
+    ('광주', 35.03, 35.27, 126.72, 126.98, 2.5, ['한우', '육회', '숯불구이', '대패']),
+]
+
+
+def dense3_cells():
+    cells = []
+    for label, lat0, lat1, lng0, lng1, step_km, kws in AREAS_DENSE3:
+        dlat = step_km / 111.0
+        dlng = step_km / 88.0
+        lat = lat0 + dlat / 2
+        while lat < lat1:
+            lng = lng0 + dlng / 2
+            while lng < lng1:
+                for kw in kws:
+                    cells.append({'area': label, 'kw': kw, 'x': round(lng, 4), 'y': round(lat, 4)})
+                lng += dlng
+            lat += dlat
+    return cells
+
+
+def append_dense3():
+    q = load_queue()
+    have = {(c['area'], c['kw'], c['x'], c['y']) for c in q}
+    new = [c for c in dense3_cells() if (c['area'], c['kw'], c['x'], c['y']) not in have]
+    q.extend(new)
+    import json, os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tmp', 'list_queue_v2.json')
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(q, f)
+    return len(new), len(q)
