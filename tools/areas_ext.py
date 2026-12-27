@@ -486,3 +486,53 @@ def append_dense6():
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(q, f)
     return len(new), len(q)
+
+
+# ── 7차 정밀 수집(2026-12-28 신설) ─────────────────────────────────
+# 4차는 경기 외곽(이천·안성·포천·화성 등)만 3km·K3로 훑었고, 1차 ext에서
+# 3~4km·2키워드(삼겹살·곱창)로만 훑은 경기 도시 13곳(성남·용인·부천·안산·안양·
+# 시흥·의정부·하남·광명·군포·오산·구리·과천)은 갈비 키워드와 촘촘한 격자가
+# 빠져 있다. 같은 3.0km × 삼겹살·곱창·갈비로 다시 훑는다.
+AREAS_DENSE7 = [
+    ('성남', 37.38, 37.47, 127.08, 127.18, 3.0, K3),
+    ('용인', 37.19, 37.35, 127.08, 127.26, 3.0, K3),
+    ('부천', 37.47, 37.55, 126.74, 126.83, 3.0, K3),
+    ('안산', 37.27, 37.36, 126.77, 126.90, 3.0, K3),
+    ('안양', 37.37, 37.43, 126.89, 126.97, 3.0, K3),
+    ('시흥', 37.33, 37.46, 126.74, 126.86, 3.0, K3),
+    ('의정부', 37.71, 37.79, 127.01, 127.09, 3.0, K3),
+    ('하남', 37.50, 37.56, 127.17, 127.24, 3.0, K3),
+    ('광명', 37.46, 37.50, 126.84, 126.89, 3.0, K3),
+    ('군포', 37.33, 37.37, 126.92, 126.97, 3.0, K3),
+    ('오산', 37.13, 37.18, 127.04, 127.10, 3.0, K3),
+    ('구리', 37.57, 37.61, 127.11, 127.15, 3.0, K3),
+    ('과천', 37.41, 37.45, 126.98, 127.02, 3.0, K3),
+]
+
+
+def dense7_cells():
+    cells = []
+    for label, lat0, lat1, lng0, lng1, step_km, kws in AREAS_DENSE7:
+        dlat = step_km / 111.0
+        dlng = step_km / 88.0
+        lat = lat0 + dlat / 2
+        while lat < lat1:
+            lng = lng0 + dlng / 2
+            while lng < lng1:
+                for kw in kws:
+                    cells.append({'area': label, 'kw': kw, 'x': round(lng, 4), 'y': round(lat, 4)})
+                lng += dlng
+            lat += dlat
+    return cells
+
+
+def append_dense7():
+    q = load_queue()
+    have = {(c['area'], c['kw'], c['x'], c['y']) for c in q}
+    new = [c for c in dense7_cells() if (c['area'], c['kw'], c['x'], c['y']) not in have]
+    q.extend(new)
+    import json, os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tmp', 'list_queue_v2.json')
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(q, f)
+    return len(new), len(q)
