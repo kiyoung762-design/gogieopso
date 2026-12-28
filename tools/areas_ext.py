@@ -536,3 +536,43 @@ def append_dense7():
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(q, f)
     return len(new), len(q)
+
+
+# ── 8차 정밀 수집(2026-12-29 신설) ─────────────────────────────────
+# DENSE3는 대도시 6곳(서울·부산·대구·인천·대전·광주)만 2.5km·4키워드(한우·육회·
+# 숯불구이·대패)로 훑었다. 광역시급이지만 DENSE3에서 빠진 울산·세종을 같은
+# 2.5km × 4키워드로 훑는다. 1차 ext에서 3km·K3(삼겹살·곱창·갈비)로만 훑은
+# 곳이라 한우·육회·숯불구이·대패 층이 통째로 비어 있다.
+K4 = ['한우', '육회', '숯불구이', '대패']
+AREAS_DENSE8 = [
+    ('울산', 35.47, 35.60, 129.24, 129.41, 2.5, K4),
+    ('세종', 36.47, 36.65, 127.20, 127.36, 2.5, K4),
+]
+
+
+def dense8_cells():
+    cells = []
+    for label, lat0, lat1, lng0, lng1, step_km, kws in AREAS_DENSE8:
+        dlat = step_km / 111.0
+        dlng = step_km / 88.0
+        lat = lat0 + dlat / 2
+        while lat < lat1:
+            lng = lng0 + dlng / 2
+            while lng < lng1:
+                for kw in kws:
+                    cells.append({'area': label, 'kw': kw, 'x': round(lng, 4), 'y': round(lat, 4)})
+                lng += dlng
+            lat += dlat
+    return cells
+
+
+def append_dense8():
+    q = load_queue()
+    have = {(c['area'], c['kw'], c['x'], c['y']) for c in q}
+    new = [c for c in dense8_cells() if (c['area'], c['kw'], c['x'], c['y']) not in have]
+    q.extend(new)
+    import json, os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tmp', 'list_queue_v2.json')
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(q, f)
+    return len(new), len(q)
