@@ -6,6 +6,7 @@
 <title>고기없소 — 내 주변 고깃집, 네이버 평점과 삼겹·맥주 가격까지</title>
 <meta name="description" content="내 주변 고깃집을 지도에서 찾고, 네이버 평점과 삼겹·맥주 가격, 지금 영업 중인지까지 한눈에. 고기없소." />
 <meta name="theme-color" content="#1a1512" />
+<script>/* 첫 화면 10초 실사 영상 커버: 같은 세션에서 이미 봤으면 깜빡임 없이 건너뛴다 (?cover=1 재시청) */try{var _cv=sessionStorage.getItem('gogieopso_cover_v1')==='1';var _cf=/(^|[?&])cover=1/.test(location.search);if(_cv&&!_cf)document.documentElement.className+=' cover-skip';}catch(e){}</script>
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <link rel="icon" href="favicon-32.png" sizes="32x32" />
@@ -470,9 +471,58 @@
     .cuts-hero,.cutsec,.info,footer{max-width:1180px;margin:0 auto}
   }
   @media (min-width:1024px){ .cutgrid{grid-template-columns:repeat(3,1fr)} }
+
+  /* ── 첫 화면 커버: 10초 실사 고깃집 영상 ── */
+  #cover{position:fixed;inset:0;z-index:300;background:#140f0c;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+    transition:opacity .45s ease, visibility .45s ease}
+  #cover.out{opacity:0;visibility:hidden;pointer-events:none}
+  html.cover-skip #cover{display:none}
+  html.cover-lock, html.cover-lock body{overflow:hidden}
+  #cover video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  #cover .cv-shade{position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(120% 80% at 50% 32%, rgba(20,12,7,0) 42%, rgba(14,9,5,.5) 100%),
+      linear-gradient(180deg, rgba(14,9,5,.42) 0%, rgba(14,9,5,0) 20%, rgba(14,9,5,.08) 46%, rgba(14,9,5,.84) 86%, #120c08 100%)}
+  #cover .cv-inner{position:relative;z-index:2;width:100%;max-width:560px;padding:0 22px calc(30px + env(safe-area-inset-bottom,0px));
+    display:flex;flex-direction:column;align-items:center;text-align:center}
+  #cover .cv-logo{width:62px;height:62px;border-radius:18px;overflow:hidden;margin-bottom:12px;
+    box-shadow:0 14px 36px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.14)}
+  #cover .cv-logo img{width:100%;height:100%;display:block}
+  #cover .cv-title{color:#fff7ee;font-size:42px;font-weight:900;letter-spacing:-1.6px;line-height:1;text-shadow:0 4px 22px rgba(0,0,0,.55)}
+  #cover .cv-copy{margin-top:12px;color:#ffe9d6;font-size:18px;font-weight:800;letter-spacing:-.4px;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+  #cover .cv-copy b{color:#ffb05c;font-weight:900}
+  #cover .cv-tags{margin-top:7px;color:rgba(255,240,226,.84);font-size:12.5px;font-weight:700;letter-spacing:-.1px}
+  #cover .cv-cta{margin-top:22px;width:100%;max-width:320px;height:56px;border-radius:18px;
+    background:linear-gradient(135deg,#ff8a2a 0%,#ff6a1a 55%,#f2540a 100%);color:#fff;
+    font-size:17px;font-weight:900;letter-spacing:-.3px;
+    box-shadow:0 12px 30px rgba(255,106,26,.42), inset 0 1px 0 rgba(255,255,255,.28);
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    transition:transform .12s ease, filter .12s ease}
+  #cover .cv-cta:active{transform:scale(.97);filter:brightness(.95)}
+  #cover .cv-cta span{font-size:20px;line-height:1;margin-top:-2px}
+  @media (prefers-reduced-motion: reduce){
+    #cover video{display:none}
+    #cover{background:#140f0c url(assets/video/gogieopso_cover_poster.webp) center/cover no-repeat}
+    #cover .cv-cta{transition:none}
+  }
 </style>
 </head>
 <body>
+
+<!-- ═══ 첫 화면 커버: 10초 실사 고깃집 영상 (세션 1회 · ?cover=1 재시청 · prefers-reduced-motion 시 포스터 정지) ═══ -->
+<div id="cover" role="dialog" aria-label="고기없소 — 전국 고깃집 지도">
+  <video id="coverVideo" autoplay muted loop playsinline preload="auto" poster="assets/video/gogieopso_cover_poster.webp" disablepictureinpicture aria-hidden="true" tabindex="-1">
+    <source src="assets/video/gogieopso_cover_loop.mp4" type="video/mp4">
+  </video>
+  <div class="cv-shade" aria-hidden="true"></div>
+  <div class="cv-inner">
+    <div class="cv-logo"><img src="icon-192.png" alt="" /></div>
+    <div class="cv-title">고기없소</div>
+    <div class="cv-copy"><b>전국 52,879곳</b> 고깃집 지도</div>
+    <div class="cv-tags">네이버 평점 · 삼겹값 · 지금 문 연 곳</div>
+    <button type="button" id="coverGo" class="cv-cta">고깃집 찾으러 가기 <span aria-hidden="true">›</span></button>
+  </div>
+</div>
 
 <div id="splash">
   <img src="icon-192.png" alt="고기없소" />
@@ -2605,6 +2655,30 @@ async function boot() {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 boot();
+</script>
+
+<!-- 첫 화면 커버: 10초 실사 영상 — 세션 1회 · 고깃집 찾으러 가기로 0.45초 페이드아웃 · prefers-reduced-motion 시 포스터 정지 -->
+<script>
+(function () {
+  var el = document.getElementById('cover'); if (!el) return;
+  if (document.documentElement.classList.contains('cover-skip')) { el.remove(); return; }
+  try { sessionStorage.setItem('gogieopso_cover_v1', '1'); } catch (e) { }
+  document.documentElement.classList.add('cover-lock');
+  var v = document.getElementById('coverVideo');
+  var btn = document.getElementById('coverGo');
+  var reduced = false; try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+  if (reduced && v) { try { v.removeAttribute('autoplay'); v.pause(); } catch (e) { } }
+  function closeCover() {
+    if (el.classList.contains('out')) return;
+    el.classList.add('out');
+    try { if (v) v.pause(); } catch (e) { }
+    document.documentElement.classList.remove('cover-lock');
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 520);
+  }
+  if (btn) btn.addEventListener('click', closeCover);
+  if (v && !reduced) { try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { } }
+  window.gogieopsoCover = { close: closeCover, video: v };
+})();
 </script>
 
   <!-- 구글플레이 평점 팝업 — 출시 때 채울 패키지명은 pkl-rate.js 맨 위 PLAY_PACKAGE 한 줄 -->
