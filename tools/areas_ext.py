@@ -618,3 +618,79 @@ def append_dense9():
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(q, f)
     return len(new), len(q)
+
+
+# ── 10차 정밀 수집(2027-01-01 신설) ─────────────────────────────────
+# 9차로 대도시급 6곳의 K4 층까지 채웠다. 아직 1차 ext 3km·K3(삼겹살·곱창·갈비)
+# 만 훑은 대도시급(인구 30만 안팎) 김해·구미·포항은 K4(한우·육회·숯불구이·
+# 대패) 층이 통째로 비어 있다. 9차와 같은 2.5km × K4로 훑는다.
+AREAS_DENSE10 = [
+    ('김해', 35.19, 35.29, 128.82, 128.95, 2.5, K4),
+    ('구미', 36.08, 36.17, 128.29, 128.41, 2.5, K4),
+    ('포항', 35.97, 36.11, 129.29, 129.44, 2.5, K4),
+]
+
+
+def dense10_cells():
+    cells = []
+    for label, lat0, lat1, lng0, lng1, step_km, kws in AREAS_DENSE10:
+        dlat = step_km / 111.0
+        dlng = step_km / 88.0
+        lat = lat0 + dlat / 2
+        while lat < lat1:
+            lng = lng0 + dlng / 2
+            while lng < lng1:
+                for kw in kws:
+                    cells.append({'area': label, 'kw': kw, 'x': round(lng, 4), 'y': round(lat, 4)})
+                lng += dlng
+            lat += dlat
+    return cells
+
+
+def append_dense10():
+    q = load_queue()
+    have = {(c['area'], c['kw'], c['x'], c['y']) for c in q}
+    new = [c for c in dense10_cells() if (c['area'], c['kw'], c['x'], c['y']) not in have]
+    q.extend(new)
+    import json, os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tmp', 'list_queue_v2.json')
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(q, f)
+    return len(new), len(q)
+
+# ── 11차 정밀 수집(2027-01-01 신설 · 10차에 이어) ────────────────────
+# 7차에서 경기 도시 13곳을 3km·K3(삼겹살·곱창·갈비)로만 훑었다. 그중 서울
+# 격자와 덜 겹치는 대도시급 용인·평택에 K4(한우·육회·숯불구이·대패) 층을
+# 2.5km로 채운다. 고양처럼 서울과 겹치면 셀당 신규가 0.1곳 수준이니 반응을 본다.
+AREAS_DENSE11 = [
+    ('용인', 37.19, 37.35, 127.08, 127.26, 2.5, K4),
+    ('평택', 36.96, 37.09, 126.94, 127.11, 2.5, K4),
+]
+
+
+def dense11_cells():
+    cells = []
+    for label, lat0, lat1, lng0, lng1, step_km, kws in AREAS_DENSE11:
+        dlat = step_km / 111.0
+        dlng = step_km / 88.0
+        lat = lat0 + dlat / 2
+        while lat < lat1:
+            lng = lng0 + dlng / 2
+            while lng < lng1:
+                for kw in kws:
+                    cells.append({'area': label, 'kw': kw, 'x': round(lng, 4), 'y': round(lat, 4)})
+                lng += dlng
+            lat += dlat
+    return cells
+
+
+def append_dense11():
+    q = load_queue()
+    have = {(c['area'], c['kw'], c['x'], c['y']) for c in q}
+    new = [c for c in dense11_cells() if (c['area'], c['kw'], c['x'], c['y']) not in have]
+    q.extend(new)
+    import json, os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tmp', 'list_queue_v2.json')
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(q, f)
+    return len(new), len(q)
