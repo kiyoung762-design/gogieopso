@@ -694,3 +694,45 @@ def append_dense11():
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(q, f)
     return len(new), len(q)
+
+
+# ── 12차 정밀 수집(2027-01-02 신설) ─────────────────────────────────
+# 9~11차로 대도시급의 K4(한우·육회·숯불구이·대패) 층을 2.5km로 채웠다. 아직
+# 1차 ext 4km·K2, 4차 3km·K3만 훑은 경기 대도시급 화성은 K4 층이 통째로 비어
+# 있다. 11차와 같은 2.5km × K4로 훑는다(서울·수원 격자와 덜 겹치는 남부 중심).
+# 화성 196셀을 먼저 완주(새 id +88, 셀당 0.45곳)한 뒤, 같은 날 1차 3km·K3만 있는
+# 중소 대도시(인구 30만 안팎) 원주·진주·아산 3곳을 같은 2.5km × K4로 이어 붙인다.
+AREAS_DENSE12 = [
+    ('화성', 37.13, 37.28, 126.79, 126.99, 2.5, K4),
+    ('원주', 37.29, 37.39, 127.89, 128.01, 2.5, K4),
+    ('진주', 35.15, 35.22, 128.06, 128.14, 2.5, K4),
+    ('아산', 36.74, 36.82, 126.97, 127.08, 2.5, K4),
+]
+
+
+def dense12_cells():
+    cells = []
+    for label, lat0, lat1, lng0, lng1, step_km, kws in AREAS_DENSE12:
+        dlat = step_km / 111.0
+        dlng = step_km / 88.0
+        lat = lat0 + dlat / 2
+        while lat < lat1:
+            lng = lng0 + dlng / 2
+            while lng < lng1:
+                for kw in kws:
+                    cells.append({'area': label, 'kw': kw, 'x': round(lng, 4), 'y': round(lat, 4)})
+                lng += dlng
+            lat += dlat
+    return cells
+
+
+def append_dense12():
+    q = load_queue()
+    have = {(c['area'], c['kw'], c['x'], c['y']) for c in q}
+    new = [c for c in dense12_cells() if (c['area'], c['kw'], c['x'], c['y']) not in have]
+    q.extend(new)
+    import json, os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tmp', 'list_queue_v2.json')
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(q, f)
+    return len(new), len(q)
